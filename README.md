@@ -1,5 +1,6 @@
 # Unity Cheat Sheet (Tiếng Việt) — Chuẩn Unity 6 & C#
 
+> 🌐 **Đọc bản Web (GitHub Pages — Dark/Light Mode, Tìm kiếm `Ctrl+K`):** [https://junndung.github.io/unity-cheat-sheet-vietnamese/](https://junndung.github.io/unity-cheat-sheet-vietnamese/)  
 > **Bản dịch & mở rộng tiếng Việt từ:** [ozankasikci/unity-cheat-sheet](https://github.com/ozankasikci/unity-cheat-sheet)  
 > Được cập nhật liên tục theo chuẩn **Unity 6 (6.0 – 6.4 / 6.3 LTS)** và tổng hợp thực hành tốt từ các dự án mã nguồn mở Unity tiêu biểu (Unity Official Patterns, Open Project, Unity Best Practices).
 
