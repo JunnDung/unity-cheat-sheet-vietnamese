@@ -1,64 +1,214 @@
-﻿# Unity Async/Await - Hướng Dẫn Lập Trình Bất Đồng Bộ
+﻿# Unity Async/Await & Awaitable (Unity 6) - Lập Trình Bất Đồng Bộ
 
-Async/await là mẫu lập trình giúp đơn giản hóa lập trình bất đồng bộ. Nó cho phép bạn viết code bất đồng bộ trông và hoạt động giống code đồng bộ. Điều này đặc biệt hữu ích cho các thao tác tốn thời gian như:
-- Tải tài nguyên
-- Yêu cầu mạng
-- Thao tác với file
-- Tải scene
+Lập trình bất đồng bộ (`async`/`await`) giúp code xử lý các tác vụ tốn thời gian (tải tài nguyên, gọi API mạng, tải scene, khởi tạo prefab nặng) trở nên dễ đọc như code đồng bộ mà không chặn main thread.
 
-#### Cấu trúc cơ bản
+Từ **Unity 6** (ra mắt thử nghiệm từ 2023.1), Unity tích hợp lớp **`Awaitable`** — giải pháp `async/await` chính chủ, tối ưu bộ nhớ (dùng pooling nội bộ để giảm GC) và gắn chặt với vòng đời của Unity.
+
+## So sánh: Coroutine vs Awaitable vs Task vs UniTask
+
+| Tiêu chí | Coroutine | `Awaitable` (Unity 6+) | `System.Threading.Tasks.Task` | `UniTask` (Cysharp) |
+| --- | --- | --- | --- | --- |
+| Tích hợp sẵn | Có | **Có (Unity 6+)** | Có (.NET) | Package ngoài |
+| Trả về giá trị (`T`) | Không | **Có (`Awaitable<T>`)** | Có (`Task<T>`) | Có (`UniTask<T>`) |
+| `try / catch` chuẩn | Không | **Có** | Có | Có |
+| GC Allocation | Trung bình | **Rất thấp (pooled)** | Cao | **Zero-allocation (struct)** |
+| Chuyển Background Thread | Không | **Có (`BackgroundThreadAsync`)** | Có (`Task.Run`) | Có (`SwitchToThreadPool`) |
+| Tự hủy theo GameObject | Khi disable/destroy | Dùng `destroyCancellationToken` | Thủ công | Dùng `destroyCancellationToken` |
+
+## Unity 6 `Awaitable` (Khuyến nghị)
+
+### Các hàm chờ theo vòng đời Unity
+
 ```csharp
+using System.Threading;
 using UnityEngine;
-using System.Threading.Tasks;
+
+public class AwaitableBasics : MonoBehaviour
+{
+    private async void Start()
+    {
+        try
+        {
+            await RunSequenceAsync(destroyCancellationToken);
+        }
+        catch (System.OperationCanceledException)
+        {
+            // Bình thường khi GameObject bị hủy trước khi hoàn tất
+        }
+    }
+
+    private async Awaitable RunSequenceAsync(CancellationToken ct)
+    {
+        Debug.Log("Bắt đầu trên Main Thread");
+
+        // Chờ 2 giây (tôn trọng Time.timeScale)
+        await Awaitable.WaitForSecondsAsync(2f, ct);
+
+        // Chờ frame Update tiếp theo (tương đương yield return null)
+        await Awaitable.NextFrameAsync(ct);
+
+        // Chờ bước vật lý FixedUpdate tiếp theo
+        await Awaitable.FixedUpdateAsync(ct);
+
+        // Chờ cuối frame sau khi render xong
+        await Awaitable.EndOfFrameAsync(ct);
+
+        Debug.Log("Hoàn tất chuỗi Awaitable!");
+    }
+}
+```
+
+### Chuyển giữa Background Thread và Main Thread
+
+Unity API (`Transform`, `GameObject`, `Instantiate`,...) **chỉ được phép gọi trên Main Thread**. Với tính toán nặng (tìm đường, sinh map, parse JSON lớn), bạn có thể đẩy sang thread nền rồi quay lại Main Thread:
+
+```csharp
+private async Awaitable<int> ComputeHeavyPathAsync(CancellationToken ct)
+{
+    // Đẩy phần thực thi phía sau sang ThreadPool nền
+    await Awaitable.BackgroundThreadAsync();
+    ct.ThrowIfCancellationRequested();
+
+    // --- CHẠY TRÊN BACKGROUND THREAD (KHÔNG gọi Unity API tại đây!) ---
+    int result = 0;
+    for (int i = 0; i < 1_000_000; i++)
+    {
+        result += i % 7;
+    }
+
+    // Quay lại Main Thread để cập nhật GameObject / UI
+    await Awaitable.MainThreadAsync();
+    ct.ThrowIfCancellationRequested();
+
+    // --- ĐÃ QUAY LẠI MAIN THREAD ---
+    transform.position = new Vector3(result % 10, 0f, 0f);
+    return result;
+}
+```
+
+> **Lưu ý hiệu năng:** Chuyển từ Background Thread về Main Thread qua `MainThreadAsync()` có độ trễ tối đa 1 frame. Tránh chuyển qua lại giữa hai thread liên tục trong vòng lặp!
+
+### Await trực tiếp `AsyncOperation` & `Object.InstantiateAsync` (Unity 6)
+
+Trong Unity 6, các `AsyncOperation` (như `SceneManager.LoadSceneAsync`, `UnityWebRequest.SendWebRequest`, `Resources.LoadAsync`) có thể được `await` trực tiếp mà không cần vòng lặp `while (!op.isDone)`. Ngoài ra, `Object.InstantiateAsync` cho phép spawn hàng loạt prefab trải đều qua nhiều frame để tránh giật hình:
+
+```csharp
+using System.Threading;
+using UnityEngine;
+using UnityEngine.Networking;
+using UnityEngine.SceneManagement;
+
+public class Unity6AsyncOperations : MonoBehaviour
+{
+    [SerializeField] private GameObject enemyPrefab;
+
+    // 1. Tải scene trực tiếp với Awaitable
+    public async Awaitable LoadLevelAsync(string sceneName)
+    {
+        await SceneManager.LoadSceneAsync(sceneName);
+        Debug.Log($"Đã tải xong scene {sceneName}");
+    }
+
+    // 2. Gọi API mạng bằng UnityWebRequest + Awaitable
+    public async Awaitable<string> FetchJsonAsync(string url, CancellationToken ct)
+    {
+        using var request = UnityWebRequest.Get(url);
+        await request.SendWebRequest();
+        ct.ThrowIfCancellationRequested();
+
+        if (request.result != UnityWebRequest.Result.Success)
+        {
+            throw new System.Exception($"Lỗi tải dữ liệu: {request.error}");
+        }
+
+        return request.downloadHandler.text;
+    }
+
+    // 3. Khởi tạo nhiều prefab bất đồng bộ (Unity 6+) tránh tụt FPS
+    public async Awaitable SpawnWaveAsync(int count, CancellationToken ct)
+    {
+        AsyncInstantiateOperation<GameObject> op = InstantiateAsync(enemyPrefab, count);
+        GameObject[] spawnedEnemies = await op;
+
+        if (ct.IsCancellationRequested) return;
+        Debug.Log($"Đã spawn {spawnedEnemies.Length} enemy mượt mà!");
+    }
+}
+```
+
+> **Cảnh báo quan trọng về `Awaitable`:** Unity tái sử dụng (pool) đối tượng `Awaitable` nội bộ. **KHÔNG** lưu một `Awaitable` vào biến để `await` nhiều lần hoặc gọi `await` sau khi nó đã hoàn tất. Luôn `await` trực tiếp ngay tại chỗ gọi.
+
+---
+
+## Cấu trúc cơ bản (C# `Task` - Tương thích mọi phiên bản Unity)
+
+Nếu dự án đang dùng Unity 2021/2022 hoặc làm việc với thư viện .NET thuần (`HttpClient`, `Addressables` `.Task`, SDK bên thứ ba), bạn vẫn sử dụng `System.Threading.Tasks.Task`:
+
+```csharp
 using System;
+using System.Threading;
+using System.Threading.Tasks;
+using UnityEngine;
 
 public class AsyncAwaitExample : MonoBehaviour
 {
     // Cấu trúc async/await cơ bản trong Unity
     private async void Start()
     {
-        Debug.Log("Bắt đầu thao tác async");
-        await Task.Delay(1000); // Chờ 1 giây
-        Debug.Log("Thao tác async hoàn thành");
+        try
+        {
+            Debug.Log("Bắt đầu thao tác async");
+            await Task.Delay(1000, destroyCancellationToken); // Chờ 1 giây an toàn theo vòng đời
+            Debug.Log("Thao tác async hoàn thành");
+        }
+        catch (OperationCanceledException) { }
     }
 
-    // QUAN TRỌNG: Vòng lặp Update và các phương thức MonoBehaviour phải là void
-    // Chúng không thể là async Task
+    // QUAN TRỌNG: Vòng lặp Update không được là async Task
     private void Update() { }      // Đúng
     // private async Task Update() {} // Sai!
 }
 ```
 
-#### Tải tài nguyên
+## Tải tài nguyên
+
 ```csharp
 // Tải tài nguyên bất đồng bộ với theo dõi tiến trình
-private async Task<Texture2D> LoadTextureAsync()
+private async Task<Texture2D> LoadTextureAsync(string resourcePath, CancellationToken ct)
 {
-    var resourcePath = "Textures/MyTexture";
     var request = Resources.LoadAsync<Texture2D>(resourcePath);
-    
+
     while (!request.isDone)
     {
-        // Báo cáo tiến trình
-        Debug.Log($"Đang tải: {request.progress * 100}%");
-        await Task.Yield(); // Để các thao tác khác tiếp tục
+        ct.ThrowIfCancellationRequested();
+        Debug.Log($"Đang tải: {request.progress * 100f:0}%");
+        await Task.Yield();
     }
 
     return request.asset as Texture2D;
 }
 ```
 
-#### Yêu cầu web
+> Với dự án thực tế (production), ưu tiên dùng **[Addressables](addressables-and-assets.md)** thay cho `Resources.LoadAsync`.
+
+## Yêu cầu web
+
 ```csharp
-// Thực hiện yêu cầu web với theo dõi tiến trình
-private async Task<string> FetchDataAsync(string url)
+using UnityEngine.Networking;
+
+private async Task<string> FetchDataAsync(string url, CancellationToken ct)
 {
     using var request = UnityWebRequest.Get(url);
     var operation = request.SendWebRequest();
 
     while (!operation.isDone)
     {
-        Debug.Log($"Đang tải xuống: {request.downloadProgress * 100}%");
+        if (ct.IsCancellationRequested)
+        {
+            request.Abort();
+            ct.ThrowIfCancellationRequested();
+        }
+        Debug.Log($"Đang tải xuống: {request.downloadProgress * 100f:0}%");
         await Task.Yield();
     }
 
@@ -69,17 +219,20 @@ private async Task<string> FetchDataAsync(string url)
 }
 ```
 
-#### Tải scene
+## Tải scene
+
 ```csharp
-// Tải scene bất đồng bộ với theo dõi tiến trình
-private async Task LoadSceneAsync(string sceneName)
+using UnityEngine.SceneManagement;
+
+private async Task LoadSceneWithProgressAsync(string sceneName, CancellationToken ct)
 {
     var operation = SceneManager.LoadSceneAsync(sceneName);
-    operation.allowSceneActivation = false; // Không kích hoạt ngay
+    operation.allowSceneActivation = false; // Không kích hoạt ngay để hiển thị màn hình loading
 
-    while (operation.progress < 0.9f) // 0.9 là tiến trình trước khi kích hoạt
+    while (operation.progress < 0.9f) // 0.9 là mốc tải xong trước khi kích hoạt
     {
-        Debug.Log($"Đang tải scene: {operation.progress * 100}%");
+        ct.ThrowIfCancellationRequested();
+        Debug.Log($"Đang tải scene: {operation.progress / 0.9f * 100f:0}%");
         await Task.Yield();
     }
 
@@ -88,23 +241,25 @@ private async Task LoadSceneAsync(string sceneName)
 }
 ```
 
-#### Thao tác song song
+## Thao tác song song
+
 ```csharp
-// Chạy nhiều thao tác async song song
-private async Task LoadGameAssetsAsync()
+private async Task LoadGameAssetsAsync(CancellationToken ct)
 {
     try
     {
         // Bắt đầu nhiều thao tác đồng thời
-        var textureTask = LoadTextureAsync();
-        var dataTask = FetchDataAsync("https://api.example.com/gamedata");
-        var sceneTask = LoadSceneAsync("Level1");
+        var textureTask = LoadTextureAsync("Textures/MyTexture", ct);
+        var dataTask = FetchDataAsync("https://api.example.com/gamedata", ct);
 
         // Chờ tất cả task hoàn thành
-        await Task.WhenAll(textureTask, dataTask, sceneTask);
-        
-        // Tất cả asset đã được tải
+        await Task.WhenAll(textureTask, dataTask);
+
         Debug.Log("Tất cả asset đã được tải thành công");
+    }
+    catch (OperationCanceledException)
+    {
+        Debug.Log("Quá trình tải đã bị hủy.");
     }
     catch (Exception e)
     {
@@ -113,67 +268,36 @@ private async Task LoadGameAssetsAsync()
 }
 ```
 
-#### Xử lý hết giờ
+## Xử lý hết giờ (Timeout)
+
 ```csharp
-// Triển khai timeout cho thao tác async
-private async Task<T> WithTimeout<T>(Task<T> task, TimeSpan timeout)
+private async Task<T> WithTimeout<T>(Task<T> task, TimeSpan timeout, CancellationToken ct = default)
 {
-    var timeoutTask = Task.Delay(timeout);
+    using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+    var timeoutTask = Task.Delay(timeout, timeoutCts.Token);
     var completedTask = await Task.WhenAny(task, timeoutTask);
-    
+
     if (completedTask == timeoutTask)
+    {
+        ct.ThrowIfCancellationRequested();
         throw new TimeoutException("Thao tác đã hết giờ");
-            
-    return await task; // Trích kết quả hoặc truyền tiếp exception
-}
-
-// Ví dụ hoàn chỉnh sử dụng xử lý timeout
-private async Task InitializeGameAsync()
-{
-    try
-    {
-        // Hiển thị màn hình loading
-        ShowLoadingUI();
-
-        // Bắt đầu nhiều thao tác tải với timeout
-        var loadingTask = Task.WhenAll(
-            LoadTextureAsync(),
-            FetchDataAsync("https://api.example.com/gamedata"),
-            LoadSceneAsync("MainLevel")
-        );
-
-        // Chờ tất cả thao tác với timeout 30 giây
-        await WithTimeout(loadingTask, TimeSpan.FromSeconds(30));
-
-        // Ẩn màn hình loading
-        HideLoadingUI();
-        Debug.Log("Khởi tạo game thành công");
     }
-    catch (TimeoutException)
-    {
-        Debug.LogError("Khởi tạo game đã hết giờ");
-        ShowRetryButton();
-    }
-    catch (Exception e)
-    {
-        Debug.LogError($"Khởi tạo game thất bại: {e.Message}");
-        ShowErrorUI();
-    }
+
+    timeoutCts.Cancel(); // Hủy timer để tránh giữ tài nguyên
+    return await task;
 }
 ```
 
-#### Thực hành tốt
-Khi sử dụng async/await trong Unity, hãy tuân theo các thực hành tốt sau:
+## Thực hành tốt
 
-1. Luôn xử lý exception trong các phương thức async
-2. Dùng `Task.Yield()` thay vì `Task.Delay()` cho các thao tác theo từng frame
-3. Lưu ý rằng `async void` chỉ nên dùng cho event handler và phương thức MonoBehaviour
-4. Dùng `CancellationToken` khi có thể để hỗ trợ hủy bỏ
-5. Triển khai xử lý timeout cho các thao tác mạng
-6. Không chặn main thread bằng `.Result` hoặc `.Wait()`
-7. Dùng `Task.WhenAll` cho các thao tác song song
+1. **Ưu tiên `Awaitable` trên Unity 6+** thay cho `Task.Delay` / `Task.Yield` để bám sát vòng đời game loop và giảm GC.
+2. **Luôn truyền `destroyCancellationToken`** (có sẵn trên mọi `MonoBehaviour`) để tự động dừng tác vụ khi GameObject bị hủy hoặc thoát Play Mode.
+3. **Bọc `try / catch`** trong mọi hàm `async void` (như `async void Start()` hoặc event handler), vì exception chưa được bắt trong `async void` sẽ bị nuốt hoặc làm crash ngầm.
+4. **Không bao giờ chặn Main Thread** bằng `.Result` hoặc `.Wait()` — rất dễ gây deadlock trên Unity.
+5. **Không `await` cùng một instance `Awaitable` nhiều lần** vì Unity pool đối tượng này nội bộ.
+6. **Chú ý nền tảng WebGL:** WebGL không hỗ trợ đa luồng (multithreading), do đó không dùng `Awaitable.BackgroundThreadAsync()` hoặc `Task.Run()` trên bản build WebGL.
 
 ---
 
 > **Nguồn gốc (bản tiếng Anh):** [https://github.com/ozankasikci/unity-cheat-sheet/blob/master/docs/scripting/asyncawait.md](https://github.com/ozankasikci/unity-cheat-sheet/blob/master/docs/scripting/asyncawait.md)  
-> Repo gốc: [ozankasikci/unity-cheat-sheet](https://github.com/ozankasikci/unity-cheat-sheet) - Vui lòng tham khảo bản gốc để có thông tin cập nhật nhất.
+> Đã cập nhật toàn diện với Unity 6 `Awaitable`, `destroyCancellationToken` và `Object.InstantiateAsync`.

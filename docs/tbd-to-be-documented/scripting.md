@@ -1,8 +1,10 @@
-﻿# Lập trình
+﻿# Lập trình (Đã hoàn thiện tài liệu)
 
-Các chủ đề lập trình nâng cao sẽ sớm được bổ sung.
+Các chủ đề lập trình nâng cao đã được tài liệu hóa đầy đủ! Bạn có thể xem trực tiếp tại:
 
----
-
-> **Nguồn gốc (bản tiếng Anh):** [https://github.com/ozankasikci/unity-cheat-sheet/blob/master/docs/tbd-to-be-documented/scripting.md](https://github.com/ozankasikci/unity-cheat-sheet/blob/master/docs/tbd-to-be-documented/scripting.md)  
-> Repo gốc: [ozankasikci/unity-cheat-sheet](https://github.com/ozankasikci/unity-cheat-sheet) - Vui lòng tham khảo bản gốc để có thông tin cập nhật nhất.
+- [Async/Await & Unity 6 Awaitable](../scripting/asyncawait.md)
+- [ScriptableObjects & Event Channel](../scripting/scriptable-objects.md)
+- [Quản lý Asset & Addressables](../scripting/addressables-and-assets.md)
+- [Lưu & Tải dữ liệu (Save/Load)](../scripting/save-and-load.md)
+- [Tối ưu Hiệu năng & Giảm GC](../performance/optimization-and-gc.md)
+- [Tổ chức Dự án, SOLID & Best Practices](../architecture/project-organization.md)

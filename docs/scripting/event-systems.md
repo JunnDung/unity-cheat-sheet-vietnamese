@@ -1,95 +1,127 @@
-﻿# Unity Events - UnityEvent và Delegate C#
+﻿# Unity Events - UnityEvent, C# Action và Event Channel
 
-Unity cung cấp nhiều cách để xử lý sự kiện trong game. Dưới đây là những cách tiếp cận chính:
+Hệ thống sự kiện giúp các thành phần trong game giao tiếp theo hướng **giảm phụ thuộc (decoupled)**: đối tượng phát sự kiện không cần biết ai đang lắng nghe mình.
 
-#### UnityEvent
-UnityEvent là các sự kiện có thể serialize, có thể cấu hình trong Inspector và sử dụng trong script.
+## So sánh các cơ chế sự kiện trong Unity
+
+| Cơ chế | Hiển thị trong Inspector | Hiệu năng (GC/CPU) | Phù hợp nhất cho |
+| --- | --- | --- | --- |
+| **C# `event Action<T>`** | Không | **Nhanh nhất, rất ít overhead** | Giao tiếp code-to-code, hệ thống gọi tần suất cao (combat, physics). |
+| **`UnityEvent` / `UnityEvent<T>`** | **Có** | Chậm hơn `Action` (dùng reflection cho persistent call) | Kết nối nhanh trong Editor cho Designer (nút UI, trigger mở cửa, cutscene). |
+| **[ScriptableObject Event Channel](scriptable-objects.md#2-scriptableobject-event-channel-kênh-sự-kiện-tách-rời-scene)** | **Có (dạng Asset)** | Nhanh (bọc `Action<T>` bên trong) | Giao tiếp xuyên Scene/Prefab mà không cần tham chiếu trực tiếp hay Singleton. |
+
+## UnityEvent
+
+`UnityEvent` có thể serialize, giúp bạn hoặc Designer kéo thả hàm cần gọi ngay trong Inspector mà không cần sửa code.
 
 ```csharp
 using UnityEngine;
 using UnityEngine.Events;
 
-// UnityEvent cơ bản
-public class BasicEventExample : MonoBehaviour {
-    // Sự kiện này sẽ hiện trong inspector
-    public UnityEvent onGameStart;
-    
-    void Start() {
-        // Phát sự kiện
+public class ScoreTrigger : MonoBehaviour
+{
+    // Không cần tạo class con riêng từ Unity 2020+ — UnityEvent<T> đã serialize trực tiếp!
+    [SerializeField] private UnityEvent onGameStart;
+    [SerializeField] private UnityEvent<int> onScoreChanged;
+
+    private int score;
+
+    private void Start()
+    {
         onGameStart?.Invoke();
     }
-}
 
-// UnityEvent có tham số
-[System.Serializable]
-public class ScoreEvent : UnityEvent<int> { }
-
-public class ParameterizedEventExample : MonoBehaviour {
-    public ScoreEvent onScoreChanged;
-    private int score = 0;
-
-    public void AddScore(int points) {
+    public void AddScore(int points)
+    {
         score += points;
         onScoreChanged?.Invoke(score);
     }
 }
 ```
 
-#### Event và Delegate C#
-Các sự kiện truyền thống của C# cung cấp cách tiếp cận dựa trên code nhiều hơn để xử lý sự kiện.
+## Event và Delegate C# (Action)
 
-Delegate là con trỏ hàm type-safe, và event là cách phát tín hiệu tới nhiều listener.
+Trong C# hiện đại cho Unity, ưu tiên dùng **`event Action`** hoặc **`event Action<T>`** thay vì tự khai báo nhiều `delegate` thủ công:
 
 ```csharp
-public class GameEvents : MonoBehaviour {
-    // Định nghĩa delegate
-    public delegate void GameStateHandler();
-    public delegate void ScoreHandler(int newScore);
+using System;
+using UnityEngine;
 
-    // Khai báo sự kiện
-    public static event GameStateHandler OnGameStart;
-    public static event GameStateHandler OnGameOver;
-    public static event ScoreHandler OnScoreChanged;
+public class PlayerHealth : MonoBehaviour
+{
+    // Dùng event Action gọn gàng, an toàn (bên ngoài chỉ được += và -=, không tự Invoke được)
+    public event Action<int, int> OnHealthChanged; // (current, max)
+    public event Action OnDied;
 
-    // Phương thức để kích hoạt sự kiện
-    public static void TriggerGameStart() {
-        OnGameStart?.Invoke();
-    }
+    [SerializeField] private int maxHealth = 100;
+    private int currentHealth;
 
-    public static void TriggerGameOver() {
-        OnGameOver?.Invoke();
-    }
+    private void Awake() => currentHealth = maxHealth;
 
-    public static void TriggerScoreChanged(int newScore) {
-        OnScoreChanged?.Invoke(newScore);
+    public void TakeDamage(int amount)
+    {
+        currentHealth = Mathf.Max(0, currentHealth - amount);
+        OnHealthChanged?.Invoke(currentHealth, maxHealth);
+
+        if (currentHealth == 0)
+        {
+            OnDied?.Invoke();
+        }
     }
 }
 
-// Ví dụ sử dụng trong class khác
-public class Player : MonoBehaviour {
-    void OnEnable() {
-        // Đăng ký sự kiện
-        GameEvents.OnGameStart += HandleGameStart;
-        GameEvents.OnGameOver += HandleGameOver;
+// Class lắng nghe sự kiện
+public class HealthUI : MonoBehaviour
+{
+    [SerializeField] private PlayerHealth playerHealth;
+
+    private void OnEnable()
+    {
+        playerHealth.OnHealthChanged += HandleHealthChanged;
+        playerHealth.OnDied += HandlePlayerDied;
     }
 
-    void OnDisable() {
-        // Hủy đăng ký sự kiện
-        GameEvents.OnGameStart -= HandleGameStart;
-        GameEvents.OnGameOver -= HandleGameOver;
+    private void OnDisable()
+    {
+        // BẮT BUỘC hủy đăng ký để tránh memory leak hoặc MissingReferenceException
+        playerHealth.OnHealthChanged -= HandleHealthChanged;
+        playerHealth.OnDied -= HandlePlayerDied;
     }
 
-    private void HandleGameStart() {
-        Debug.Log("Game đã bắt đầu!");
+    private void HandleHealthChanged(int current, int max)
+    {
+        Debug.Log($"Máu: {current}/{max}");
     }
 
-    private void HandleGameOver() {
-        Debug.Log("Game đã kết thúc!");
+    private void HandlePlayerDied()
+    {
+        Debug.Log("Người chơi đã gục ngã!");
     }
+}
+```
+
+## Static Event & Cảnh báo Domain Reload
+
+Nếu bạn dùng `public static event Action OnGameOver;`:
+- Bất kỳ listener nào quên `-=` khi đổi scene sẽ giữ tham chiếu tới GameObject đã bị destroy → gây lỗi `MissingReferenceException` và rò rỉ bộ nhớ.
+- Nếu dự án bật **Enter Play Mode Options (tắt Domain Reload)** để vào Play Mode nhanh hơn, biến `static event` **không tự reset về `null`** giữa các lần Play! Hãy reset rõ ràng:
+
+```csharp
+public static class GlobalGameEvents
+{
+    public static event Action OnGamePaused;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticState()
+    {
+        OnGamePaused = null;
+    }
+
+    public static void RaiseGamePaused() => OnGamePaused?.Invoke();
 }
 ```
 
 ---
 
 > **Nguồn gốc (bản tiếng Anh):** [https://github.com/ozankasikci/unity-cheat-sheet/blob/master/docs/scripting/event-systems.md](https://github.com/ozankasikci/unity-cheat-sheet/blob/master/docs/scripting/event-systems.md)  
-> Repo gốc: [ozankasikci/unity-cheat-sheet](https://github.com/ozankasikci/unity-cheat-sheet) - Vui lòng tham khảo bản gốc để có thông tin cập nhật nhất.
+> Đã cập nhật với `UnityEvent<T>` trực tiếp, `event Action<T>`, bảng so sánh và lưu ý Domain Reload.
