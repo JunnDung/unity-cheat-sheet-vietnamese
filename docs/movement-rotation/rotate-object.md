@@ -16,7 +16,7 @@ transform.rotation = new Quaternion(rotx, roty, rotz, rotw);
 // những giá trị đó KHÔNG được lưu trữ trong rotation. Thay vào đó, X, Y & Z sẽ được chuyển
 // đổi sang định dạng nội bộ của Quaternion.
 
-transform.eulerAngles = Vector3(rotx, roty, rotz);
+transform.eulerAngles = new Vector3(rotx, roty, rotz);
 ```
 
 #### Transform.Rotate()

@@ -14,8 +14,13 @@ Mẹo thiết lập thường gặp:
 
 ## Thuộc tính chính
 
+> **Cập nhật Unity 6:** Unity 6 đổi tên một số thuộc tính vật lý để thống nhất chuẩn thuật ngữ:
+> - `velocity` → **`linearVelocity`** (cả 3D `Rigidbody` và 2D `Rigidbody2D`, riêng 2D còn có thêm `linearVelocityX` / `linearVelocityY`)
+> - `drag` / `angularDrag` → **`linearDamping` / `angularDamping`**
+> - `PhysicMaterial` → **`PhysicsMaterial`**
+
 - **Mass** - ảnh hưởng tới quán tính và phản ứng xung lực. Đơn vị tuyệt đối là tùy ý; tập trung vào giá trị tương đối (ví dụ: thùng hàng 20 vs. player 60). Để ổn định, giữ mass trong khoảng 0.1 đến 10 trừ khi có lý do đặc biệt.
-- **Drag / Angular Drag** - làm chậm vận tốc tuyến tính/góc mỗi bước vật lý. Drag cao giống như lực cản không khí; để mặc định trừ khi cần giảm chấn mạnh.
+- **Linear Damping / Angular Damping** *(trước Unity 6 là Drag / Angular Drag)* - làm chậm vận tốc tuyến tính/góc mỗi bước vật lý. Giá trị cao giống như lực cản không khí; để mặc định trừ khi cần giảm chấn mạnh.
 - **Use Gravity** - bật/tắt vector trọng lực toàn cục. Tắt cho đối tượng bay lơ lửng hoặc hệ trọng lực tùy chỉnh.
 - **Is Kinematic** - khi bật, lực vật lý không còn tác động lên body. Bạn tự điều khiển chuyển động (qua `MovePosition`, `MoveRotation`, hoặc transform) nhưng va chạm vẫn sinh trigger message.
 - **Interpolate** - làm mượt chuyển động hiển thị giữa các tick vật lý. `Interpolate` cho body chuyển động mà người chơi nhìn thấy, `Extrapolate` hiếm khi cần, `None` cho hình ảnh tĩnh.
@@ -24,21 +29,33 @@ Mẹo thiết lập thường gặp:
 
 ## Di chuyển Rigidbody
 
-Vật lý chạy theo bước thời gian cố định. Áp dụng lực trong `FixedUpdate` để input khớp với mô phỏng.
+Vật lý chạy theo bước thời gian cố định. Đọc input trong `Update` (hoặc callback từ [Hệ thống Input mới](../input/new-input-system.md)) và áp dụng lực trong `FixedUpdate` để khớp với mô phỏng.
 
 ```csharp
 using UnityEngine;
+using UnityEngine.InputSystem;
 
+[RequireComponent(typeof(Rigidbody))]
 public class ForceMover : MonoBehaviour
 {
-    [SerializeField] private float thrust = 5f;
+    [SerializeField] private InputActionReference moveAction;
+    [SerializeField] private float thrust = 15f;
+
     private Rigidbody body;
+    private Vector2 moveInput;
 
     private void Awake() => body = GetComponent<Rigidbody>();
+    private void OnEnable() => moveAction.action.Enable();
+    private void OnDisable() => moveAction.action.Disable();
+
+    private void Update()
+    {
+        moveInput = moveAction.action.ReadValue<Vector2>();
+    }
 
     private void FixedUpdate()
     {
-        var input = new Vector3(Input.GetAxisRaw("Horizontal"), 0f, Input.GetAxisRaw("Vertical"));
+        var input = new Vector3(moveInput.x, 0f, moveInput.y);
         var force = transform.TransformDirection(input.normalized) * thrust;
         body.AddForce(force, ForceMode.Acceleration);
     }
@@ -47,7 +64,7 @@ public class ForceMover : MonoBehaviour
 
 Các tùy chọn di chuyển:
 - **Lực & Mô-men** - `AddForce`, `AddTorque`, `AddExplosionForce`. Dùng `ForceMode.Acceleration` để điều khiển độc lập với khối lượng, `Impulse` cho đẩy tức thì.
-- **Thay đổi vận tốc** - gán `body.velocity`/`angularVelocity` để điều chỉnh ngay; hữu ích cho controller tùy chỉnh.
+- **Thay đổi vận tốc** - gán `body.linearVelocity` / `body.angularVelocity` *(Unity < 6 dùng `body.velocity`)* để điều chỉnh ngay; hữu ích cho controller tùy chỉnh.
 - **Vị trí/Xoay** - `MovePosition` và `MoveRotation` tôn trọng collision detection trong khi hướng tới transform cụ thể. Phù hợp với body kinematic được animation điều khiển.
 
 ## Chế độ mô phỏng
@@ -70,7 +87,7 @@ Chuyển đổi giữa các chế độ lúc runtime là hợp lệ, nhưng hãy
 ## Tinh chỉnh va chạm
 
 - Khớp loại collider với hành vi: `BoxCollider` cho thùng, `CapsuleCollider` cho nhân vật, `SphereCollider` cho kiểm tra nhanh. Hình phức tạp dùng `MeshCollider` (lồi cho dynamic, không lồi cho static).
-- Cấu hình **Physics Materials** để tinh chỉnh ma sát và độ nảy. Ma sát cao + khóa xoay ngăn platform trượt.
+- Cấu hình **`PhysicsMaterial`** *(trước Unity 6 là `PhysicMaterial`)* để tinh chỉnh ma sát và độ nảy. Ma sát cao + khóa xoay ngăn platform trượt.
 - Dùng **layer-based collision matrix** (`Edit > Project Settings > Physics`) để tắt sớm các va chạm không cần thiết.
 - Theo dõi **contact offset** (mặc định 0.01). Giá trị thấp tăng chính xác nhưng có thể gây rung.
 
@@ -79,8 +96,8 @@ Chuyển đổi giữa các chế độ lúc runtime là hợp lệ, nhưng hãy
 Unity duy trì hai engine vật lý 3D và 2D riêng biệt. Nếu làm dự án 2D:
 
 - Thay component bằng `Rigidbody2D` và ghép với collider 2D.
-- Lời gọi API phản chiếu tên 3D (`AddForce`, `velocity`,...) nhưng nằm trong `UnityEngine.Physics2D`.
-- 2D dùng Box2D bên dưới; kỳ vọng các giá trị mặc định tinh chỉnh khác (trọng lực, drag, khoảng mass).
+- Lời gọi API phản chiếu tên 3D (`AddForce`, `linearVelocity`, `linearDamping`,...) nhưng nằm trong `UnityEngine.Physics2D`.
+- 2D dùng Box2D bên dưới; kỳ vọng các giá trị mặc định tinh chỉnh khác (trọng lực, damping, khoảng mass).
 
 ## Gỡ lỗi & Profiling
 
@@ -93,7 +110,7 @@ Unity duy trì hai engine vật lý 3D và 2D riêng biệt. Nếu làm dự án
 
 - Điều khiển vật lý từ `FixedUpdate` và đọc input trong `Update`, rồi cache giá trị cho bước vật lý kế tiếp.
 - Tránh di chuyển body vật lý qua `transform.position = ...` trừ khi Rigidbody là kinematic.
-- Giới hạn vận tốc (`body.velocity = Vector3.ClampMagnitude(...)`) để chống chui qua vật thể hoặc mô phỏng không ổn định.
+- Giới hạn vận tốc (`body.linearVelocity = Vector3.ClampMagnitude(body.linearVelocity, maxSpeed)`) để chống chui qua vật thể hoặc mô phỏng không ổn định.
 - Giữ số lượng Rigidbody ở mức hợp lý; hàng nghìn body active mỗi frame có thể áp đảo solver.
 - Kết hợp cấu trúc phức tạp với joint và hệ thống phân cấp cha-con một cách cẩn thận; đóng băng các trục không cần để giảm rung.
 

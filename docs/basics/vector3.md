@@ -61,7 +61,8 @@ Vector3 binormal = Vector3.Cross(surfaceNormal, tangent);                 // vu�
 ## Độ lớn và Chuẩn hóa
 
 ```csharp
-Vector3 velocity = rigidbody.velocity;
+// Unity 6+: dùng linearVelocity (các phiên bản cũ hơn dùng rigidbody.velocity)
+Vector3 velocity = rigidbody.linearVelocity;
 float speed = velocity.magnitude;        // chiều dài
 float sqrSpeed = velocity.sqrMagnitude;  // chiều dài bình phương, rẻ hơn
 

@@ -14,9 +14,11 @@
 | Cập nhật frame | `Update()` | Logic mỗi frame gắn với vòng lặp render. Dùng cho thăm dò input hoặc bộ đếm thời gian. |
 | Bước vật lý | `FixedUpdate()` | Chạy theo timestep cố định (mặc định 0.02s). Áp dụng lực vật lý ở đây. |
 | Frame muộn | `LateUpdate()` | Thực thi sau tất cả lệnh gọi `Update()`. Tốt cho logic camera theo dõi. |
-| GUI | `OnGUI()` | Render IMGUI cũ. Hạn chế dùng; Canvas UI là lựa chọn hiện đại. |
+| GUI | `OnGUI()` | Render IMGUI cũ. Hạn chế dùng; **UI Toolkit** hoặc **Canvas UI (uGUI)** là lựa chọn hiện đại. |
 | Disable/Huỷ | `OnDisable()`, `OnDestroy()` | Dọn dẹp listener, giải phóng tài nguyên. `OnDestroy` được gọi kể cả khi đối tượng bị unload lúc đổi scene. |
 | Sự kiện ứng dụng | `OnApplicationPause`, `OnApplicationFocus`, `OnApplicationQuit` | Phản hồi các thay đổi trạng thái cấp nền tảng (mobile suspend, OS focus). |
+
+> **Mẹo Unity 6:** Mọi `MonoBehaviour` đều có sẵn thuộc tính **`destroyCancellationToken`** — tự động hủy khi component hoặc GameObject bị destroy, rất hữu ích khi dùng cùng [`Awaitable`](../scripting/asyncawait.md).
 
 ### Ví dụ về thứ tự thực thi
 
@@ -68,11 +70,12 @@ Dùng `StopCoroutine` hoặc `StopAllCoroutines` trong `OnDisable()` để đả
 
 ## Thực hành tốt
 
-- Cache tham chiếu component trong `Awake()` để tránh gọi `GetComponent` lặp đi lặp lại trong `Update()`.
+- Cache tham chiếu component trong `Awake()` (hoặc dùng `TryGetComponent<T>(out var comp)` để tránh cấp phát GC) thay vì gọi `GetComponent` lặp đi lặp lại trong `Update()`.
 - Phân chia trách nhiệm: `Update()` cho kiểm tra input/trạng thái, `FixedUpdate()` cho vật lý, `LateUpdate()` cho hậu xử lý camera.
-- Bảo vệ đăng ký sự kiện: đăng ký trong `OnEnable()`, hủy đăng ký trong `OnDisable()` để tránh rò rỉ.
-- Ưu tiên dependency injection hoặc serialized field thay vì `FindObjectOfType`, vốn chậm và dễ vỡ.
-- Không dựa vào constructor - Unity bỏ qua chúng khi khởi tạo MonoBehaviour.
+- Bảo vệ đăng ký sự kiện: đăng ký trong `OnEnable()`, hủy đăng ký trong `OnDisable()` để tránh rò rỉ bộ nhớ.
+- Ưu tiên dependency injection hoặc `[SerializeField]` thay vì tìm kiếm toàn scene. Nếu bắt buộc phải tìm (Unity 6+), dùng `Object.FindFirstObjectByType<T>()` hoặc `Object.FindAnyObjectByType<T>()` thay cho `FindObjectOfType<T>()` đã bị đánh dấu obsolete.
+- Với thao tác bất đồng bộ trên Unity 6+, cân nhắc dùng [`Awaitable`](../scripting/asyncawait.md) kết hợp `destroyCancellationToken` thay cho Coroutine.
+- Không dựa vào constructor — Unity bỏ qua constructor thông thường khi khởi tạo `MonoBehaviour`.
 
 ## Lỗi thường gặp
 

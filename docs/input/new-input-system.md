@@ -510,7 +510,8 @@ public class PlayerMovement : MonoBehaviour
         float speed = sprintAction.action.IsPressed() ? sprintSpeed : walkSpeed;
         
         Vector3 move = new Vector3(input.x, 0, input.y) * speed;
-        rb.velocity = new Vector3(move.x, rb.velocity.y, move.z);
+        // Unity 6+: dùng linearVelocity (Unity < 6 dùng rb.velocity)
+        rb.linearVelocity = new Vector3(move.x, rb.linearVelocity.y, move.z);
         
         // Nhảy
         if (jumpRequested)
