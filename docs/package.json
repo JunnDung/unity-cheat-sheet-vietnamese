@@ -1,10 +1,11 @@
 {
-  "name": "unity-cheat-sheet-docsify",
-  "version": "1.0.0",
-  "description": "Unity Cheat Sheet Documentation using Docsify",
+  "name": "unity-cheat-sheet-vietnamese-docsify",
+  "version": "2.0.0",
+  "description": "Unity Cheat Sheet Tiếng Việt (Unity 6 & C#) Documentation using Docsify",
   "scripts": {
     "start": "docsify serve .",
-    "generate": "ts-node scripts/generate-docs.ts"
+    "generate": "ts-node scripts/generate-docs.ts",
+    "validate": "node scripts/validate-docs.mjs"
   },
   "devDependencies": {
     "@types/node": "^20.10.6",
