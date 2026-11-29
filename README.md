@@ -1,10 +1,13 @@
-# Unity Cheat Sheet
+# Unity Cheat Sheet (Tiếng Việt) — Chuẩn Unity 6 & C#
 
-> **Bản dịch tiếng Việt từ:** [ozankasikci/unity-cheat-sheet](https://github.com/ozankasikci/unity-cheat-sheet)  
-> Mọi nội dung trong repo này được dịch từ bản gốc tiếng Anh ở GitHub trên. Vui lòng tham khảo bản gốc để có thông tin cập nhật nhất.
+> **Bản dịch & mở rộng tiếng Việt từ:** [ozankasikci/unity-cheat-sheet](https://github.com/ozankasikci/unity-cheat-sheet)  
+> Được cập nhật liên tục theo chuẩn **Unity 6 (6.0 – 6.4 / 6.3 LTS)** và tổng hợp thực hành tốt từ các dự án mã nguồn mở Unity tiêu biểu (Unity Official Patterns, Open Project, Unity Best Practices).
+
+---
 
 ## Mục lục
 
+- [Unity 6: Bảng chuyển đổi API nhanh](#unity-6-bảng-chuyển-đổi-api-nhanh)
 - [Cơ bản](#cơ-bản)
   - [MonoBehaviour](#monobehaviour)
   - [Transform](#transform)
@@ -13,1499 +16,558 @@
   - [Góc Euler (Euler Angles)](#góc-euler-euler-angles)
 - [Di chuyển & Xoay](#di-chuyển--xoay)
   - [Di chuyển đối tượng](#di-chuyển-đối-tượng)
-    - [Transform.Translate()](#transformtranslate)
-    - [Vector3.MoveTowards()](#vector3movetowards)
-    - [Vector3.Lerp()](#vector3lerp)
-    - [Vector3.SmoothDamp()](#vector3smoothdamp)
   - [Xoay đối tượng](#xoay-đối-tượng)
-    - [Transform.rotation](#transformrotation)
-    - [Transform.eulerAngles](#transformeulerangles)
-    - [Transform.Rotate()](#transformrotate)
-    - [Transform.RotateAround()](#transformrotatearound)
-    - [Transform.LookAt()](#transformlookat)
-    - [Quaternion.LookRotation()](#quaternionlookrotation)
-    - [Quaternion.FromToRotation()](#quaternionfromtorotation)
-    - [Quaternion.ToAngleAxis()](#quaterniontoangleaxis)
 - [Vật lý (Physics)](#vật-lý-physics)
+  - [Rigidbody (Unity 6)](#rigidbody-unity-6)
   - [Raycast](#raycast)
   - [Va chạm & Kích hoạt (Collisions & Triggers)](#va-chạm--kích-hoạt-collisions--triggers)
   - [Bỏ qua va chạm (Ignore Collision)](#bỏ-qua-va-chạm-ignore-collision)
 - [Đầu vào (Input)](#đầu-vào-input)
-  - [Bàn phím (Keyboard)](#bàn-phím-keyboard)
-  - [Chuột (Mouse)](#chuột-mouse)
-  - [Cảm ứng (Touch)](#cảm-ứng-touch)
-  - [Hệ thống Input mới (New Input System)](#hệ-thống-input-mới-new-input-system)
+  - [Hệ thống Input mới (Unity 6)](#hệ-thống-input-mới-unity-6)
+  - [Legacy Input (Bàn phím, Chuột, Cảm ứng)](#legacy-input-bàn-phím-chuột-cảm-ứng)
 - [Giao diện người dùng (UI)](#giao-diện-người-dùng-ui)
-  - [Nút bấm (Button)](#nút-bấm-button)
-  - [Thanh trượt (Slider)](#thanh-trượt-slider)
-- [Âm thanh (Audio)](#âm-thanh-audio)
-  - [Phát âm thanh cơ bản (Basic Audio Play)](#phát-âm-thanh-cơ-bản-basic-audio-play)
+  - [UI Toolkit & Runtime Data Binding (Unity 6)](#ui-toolkit--runtime-data-binding-unity-6)
+  - [uGUI: Button, Slider & TextMeshPro](#ugui-button-slider--textmeshpro)
+- [Hoạt ảnh & Âm thanh](#hoạt-ảnh--âm-thanh)
+  - [Animation & Animator.StringToHash](#animation--animatorstringtohash)
+  - [Audio, Mixer & AudioRandomContainer (Unity 6)](#audio-mixer--audiorandomcontainer-unity-6)
 - [Lập trình (Scripting)](#lập-trình-scripting)
-  - [Coroutine](#coroutine)
-  - [Async/Await](#asyncawait)
-    - [Cấu trúc cơ bản](#cấu-trúc-cơ-bản)
-    - [Tải tài nguyên (Loading Resources)](#tải-tài-nguyên-loading-resources)
-    - [Yêu cầu web (Web Requests)](#yêu-cầu-web-web-requests)
-    - [Tải scene (Scene Loading)](#tải-scene-scene-loading)
-    - [Thao tác song song (Parallel Operations)](#thao-tác-song-song-parallel-operations)
-    - [Xử lý hết giờ (Timeout Handling)](#xử-lý-hết-giờ-timeout-handling)
-    - [Thực hành tốt (Best Practices)](#thực-hành-tốt-best-practices)
+  - [Async/Await & Unity 6 Awaitable](#asyncawait--unity-6-awaitable)
+  - [Coroutine (Tối ưu GC)](#coroutine-tối-ưu-gc)
   - [Hệ thống sự kiện (Event Systems)](#hệ-thống-sự-kiện-event-systems)
-  - [Scriptable Objects](#scriptable-objects)
-  - [Script Editor tùy chỉnh (Custom Editor Scripts)](#script-editor-tùy-chỉnh-custom-editor-scripts)
+  - [ScriptableObjects & Event Channels](#scriptableobjects--event-channels)
+  - [Quản lý Asset (Addressables) & Save/Load](#quản-lý-asset-addressables--saveload)
+  - [Custom Editor & Inspector Attributes](#custom-editor--inspector-attributes)
+- [Hiệu năng & Kiến trúc](#hiệu-năng--kiến-trúc)
+  - [Tối ưu Hiệu năng & Giảm GC](#tối-ưu-hiệu-năng--giảm-gc)
+  - [Tổ chức Dự án, SOLID & Best Practices](#tổ-chức-dự-án-solid--best-practices)
 - [Các mẫu thiết kế (Design Patterns)](#các-mẫu-thiết-kế-design-patterns)
   - [Singleton](#singleton)
-  - [Factory Pattern (Mẫu Factory)](#factory-pattern-mẫu-factory)
-  - [Observer Pattern (Mẫu quan sát)](#observer-pattern-mẫu-quan-sát)
-  - [Command Pattern (Mẫu lệnh)](#command-pattern-mẫu-lệnh)
-  - [State Pattern (Mẫu trạng thái)](#state-pattern-mẫu-trạng-thái)
-    - [Ví dụ cơ bản](#ví-dụ-cơ-bản-1)
-    - [Ví dụ chi tiết - Hệ thống hướng dẫn game](#ví-dụ-chi-tiết---hệ-thống-hướng-dẫn-game-game-onboarding-system)
-  - [Strategy Pattern (Mẫu chiến lược)](#strategy-pattern-mẫu-chiến-lược)
-    - [Ví dụ cơ bản](#ví-dụ-cơ-bản-2)
-    - [Ví dụ chi tiết - Hệ thống chiến đấu](#ví-dụ-chi-tiết---hệ-thống-chiến-đấu-combat-system)
-  - [Object Pooling Pattern (Mẫu pooling đối tượng)](#object-pooling-pattern-mẫu-pooling-đối-tượng)
-  - [Chain of Responsibility Pattern (Mẫu chuỗi trách nhiệm)](#chain-of-responsibility-pattern-mẫu-chuỗi-trách-nhiệm)
-    - [Ví dụ cơ bản](#ví-dụ-cơ-bản-3)
-    - [Ví dụ chi tiết - Hệ thống xử lý đầu vào](#ví-dụ-chi-tiết---hệ-thống-xử-lý-đầu-vào-input-handling-system)
-- [Phím tắt (Shortcuts)](#phím-tắt-shortcuts)
-  - [Chỉnh sửa Scene View](#chỉnh-sửa-scene-view)
-  - [Điều hướng Scene View](#điều-hướng-scene-view)
-  - [Quản lý Hierarchy](#quản-lý-hierarchy)
-  - [Bố cục (Layout)](#bố-cục-layout)
-- [Các trường hợp sử dụng thực tế (Practical Use Cases)](#các-trường-hợp-sử-dụng-thực-tế-practical-use-cases)
+  - [Service Locator & Dependency Injection](#service-locator--dependency-injection)
+  - [Object Pooling (`UnityEngine.Pool`)](#object-pooling-unityenginepool)
+  - [Observer Pattern](#observer-pattern)
+  - [MVP / MVVM Pattern](#mvp--mvvm-pattern)
+  - [Factory Pattern](#factory-pattern)
+  - [Command Pattern (Undo/Redo)](#command-pattern-undoredo)
+  - [State Pattern](#state-pattern)
+  - [Strategy Pattern](#strategy-pattern)
+  - [Chain of Responsibility Pattern](#chain-of-responsibility-pattern)
+- [Ứng dụng thực tế (Practical Use Cases)](#ứng-dụng-thực-tế-practical-use-cases)
+  - [Cinemachine 3 Camera (Unity 6)](#cinemachine-3-camera-unity-6)
   - [Kiểm tra đối tượng có ở trên mặt đất không](#kiểm-tra-đối-tượng-có-ở-trên-mặt-đất-không)
   - [Lấy transform của một Bone trên cơ thể](#lấy-transform-của-một-bone-trên-cơ-thể)
   - [Làm cho đối tượng hướng về camera](#làm-cho-đối-tượng-hướng-về-camera)
-  - [Camera theo dõi & xoay quanh (follow & orbit)](#camera-theo-dõi--xoay-quanh-follow--orbit)
+  - [Camera theo dõi & xoay quanh (Custom Script)](#camera-theo-dõi--xoay-quanh-custom-script)
   - [Làm mờ phần tử UI (Fade UI element)](#làm-mờ-phần-tử-ui-fade-ui-element)
   - [Tải scene tiếp theo](#tải-scene-tiếp-theo)
-- [Sắp tới (TBD - To Be Documented)](#sắp-tới-tbd---to-be-documented)
-  - [Lập trình](#lập-trình)
+- [Phím tắt Editor (Shortcuts)](#phím-tắt-editor-shortcuts)
+- [Nguồn tham khảo & Dự án mã nguồn mở](#nguồn-tham-khảo--dự-án-mã-nguồn-mở)
+
+---
+
+## Unity 6: Bảng chuyển đổi API nhanh
+
+> Xem hướng dẫn đầy đủ về Unity 6.0 – 6.4 / 6.3 LTS tại [docs/unity-6/whats-new-and-migration.md](docs/unity-6/whats-new-and-migration.md).
+
+| API cũ (Unity < 6) | API chuẩn Unity 6+ | Ghi chú |
+| --- | --- | --- |
+| `rb.velocity` | **`rb.linearVelocity`** | Áp dụng cho cả `Rigidbody` & `Rigidbody2D`. |
+| `rb.drag` / `rb.angularDrag` | **`rb.linearDamping` / `rb.angularDamping`** | Đổi tên chuẩn hóa lực cản. |
+| `PhysicMaterial` | **`PhysicsMaterial`** | Sửa thiếu chữ `s`, đồng nhất với `PhysicsMaterial2D`. |
+| `FindObjectOfType<T>()` | **`FindFirstObjectByType<T>()`** / **`FindAnyObjectByType<T>()`** | `FindAnyObjectByType<T>()` nhanh nhất. |
+| `Coroutine` / `Task.Delay` | **`Awaitable`** (`WaitForSecondsAsync`, `NextFrameAsync`,...) | Tích hợp sẵn, ít GC, dùng kèm `destroyCancellationToken`. |
+| `Instantiate` số lượng lớn | **`Object.InstantiateAsync<T>()`** | Trải đều quá trình khởi tạo qua nhiều frame. |
+| `CinemachineVirtualCamera` | **`CinemachineCamera`** (`using Unity.Cinemachine;`) | Cinemachine 3 tách Body/Aim thành component riêng. |
+| `AudioClip` mảng random tự code | **`AudioRandomContainer`** + **`AudioSource.resource`** | Kế thừa từ `AudioResource`. |
+| `VisualElement.transform` | **`element.style.translate` / `rotate` / `scale`** | Chuẩn UI Toolkit từ Unity 6.2+. |
 
 ---
 
 ## Cơ bản
 
 ### [MonoBehaviour](https://docs.unity3d.com/ScriptReference/MonoBehaviour.html)
-[Sơ đồ vòng đời MonoBehaviour](https://docs.unity3d.com/uploads/Main/monobehaviour_flowchart.svg)
-```csharp
-// MonoBehaviour là lớp cơ sở (base class) mà mọi script trong Unity đều kế thừa từ nó.
-// Nó cung cấp các hàm vòng đời (life cycle functions) giúp bạn dễ dàng phát triển game hơn.
+> Chi tiết vòng đời & thực hành tốt: [docs/basics/monobehaviour.md](docs/basics/monobehaviour.md) · [Sơ đồ vòng đời chính thức](https://docs.unity3d.com/uploads/Main/monobehaviour_flowchart.svg)
 
-// Một số hàm được sử dụng phổ biến nhất:
-Awake()       // Gọi một lần khi script được khởi tạo (ngay cả khi script bị disable)
-Start()       // Gọi một lần trước frame đầu tiên, sau Awake(), khi script được enable
-Update()      // Gọi mỗi frame - dùng cho logic game thông thường
-FixedUpdate() // Gọi theo khoảng thời gian cố định - dùng cho vật lý (physics)
-LateUpdate()  // Gọi sau Update mỗi frame - dùng cho camera theo dõi
-OnGUI()       // Gọi nhiều lần mỗi frame để xử lý sự kiện GUI
-OnEnable()    // Gọi khi script được enable
-OnDisable()   // Gọi khi script bị disable
+```csharp
+// MonoBehaviour là lớp cơ sở mà mọi script gắn lên GameObject trong Unity đều kế thừa.
+Awake()       // Gọi một lần khi script được tải (kể cả khi script bị disable) - cache GetComponent ở đây
+OnEnable()    // Gọi mỗi khi component/GameObject được bật - đăng ký sự kiện (+=) ở đây
+Start()       // Gọi một lần trước frame đầu tiên, sau toàn bộ Awake()
+Update()      // Gọi mỗi frame - đọc input, logic thông thường
+FixedUpdate() // Gọi theo bước thời gian cố định - dùng cho vật lý (Rigidbody)
+LateUpdate()  // Gọi sau toàn bộ Update() mỗi frame - dùng cho camera theo dõi
+OnDisable()   // Gọi khi bị tắt - hủy đăng ký sự kiện (-=) ở đây
+OnDestroy()   // Gọi khi bị hủy - tự động kích hoạt destroyCancellationToken (Unity 6)
 ```
 
 ### [Transform](https://docs.unity3d.com/ScriptReference/Transform.html)
+> Chi tiết: [docs/basics/transform.md](docs/basics/transform.md)
+
 ```csharp
-// Transform là một component nền tảng trong Unity mà mọi GameObject đều có.
-// Nó xác định vị trí (Position), xoay (Rotation) và tỉ lệ (Scale) của đối tượng trong thế giới game.
+// Position: tọa độ trong không gian thế giới hoặc cục bộ
+transform.position = new Vector3(0, 2, 0);
+transform.localPosition = Vector3.zero;
 
-// Truy cập component transform
-Transform transform = gameObject.transform;
+// Rotation: Quaternion hoặc góc Euler (độ)
+transform.rotation = Quaternion.identity;
+transform.eulerAngles = new Vector3(0, 90, 0);
+transform.localRotation = Quaternion.identity;
 
-// Position: Vector3 biểu diễn tọa độ trong không gian thế giới (x, y, z)
-transform.position = new Vector3(0, 2, 0);      // Đặt vị trí tuyệt đối
-transform.localPosition = Vector3.zero;         // Vị trí tương đối so với cha
+// Đặt cả Position và Rotation trong 1 lần gọi (nhanh hơn gán riêng từng cái)
+transform.SetPositionAndRotation(new Vector3(0, 2, 0), Quaternion.identity);
 
-// Rotation: Có thể đặt bằng góc Euler (độ) hoặc Quaternion
-transform.rotation = Quaternion.identity;       // Không xoay
-transform.eulerAngles = new Vector3(0, 90, 0);  // Xoay 90 độ quanh trục Y
-transform.localRotation = Quaternion.identity;  // Xoay tương đối so với cha
-
-// Scale: Vector3 biểu diễn tỉ lệ theo từng trục
-transform.localScale = Vector3.one;             // Tỉ lệ bình thường (1, 1, 1)
-transform.localScale = new Vector3(2, 2, 2);    // Gấp đôi kích thước theo mọi trục
-
-// Quan hệ cha - con
-transform.parent = anotherObject.transform;     // Đặt cha
-transform.SetParent(null);                      // Bỏ cha (thành root)
+// Scale & Quan hệ cha - con
+transform.localScale = Vector3.one;
+transform.SetParent(anotherObject.transform, worldPositionStays: true);
+transform.SetParent(null); // Bỏ cha (thành root)
 ```
 
 ### [Vector3](https://docs.unity3d.com/ScriptReference/Vector3.html)
-```csharp
-// Vector3 là biểu diễn của vector và điểm 3D
-// Nó được dùng để biểu diễn vị trí 3D, xét theo 3 trục x, y & z.
+> Chi tiết Dot/Cross product, chiếu mặt phẳng: [docs/basics/vector3.md](docs/basics/vector3.md)
 
-Vector3 v = new Vector3(0f, 0f, 0f);
+```csharp
+Vector3 pos = new Vector3(1f, 2f, 3f);
+Vector3 dir = (target.position - transform.position).normalized;
+
+// Dùng sqrMagnitude thay vì Vector3.Distance khi chỉ cần so sánh khoảng cách (tránh căn bậc hai)
+bool isWithinRange = (target.position - transform.position).sqrMagnitude <= range * range;
 ```
 
 ### [Quaternion](https://docs.unity3d.com/ScriptReference/Quaternion.html)
-```csharp
-// Quaternion lưu trữ phép xoay của Transform trong không gian thế giới.
-// Quaternion dựa trên số phức và không gặp phải hiện tượng gimbal lock.
-// Unity sử dụng Quaternion nội bộ để biểu diễn mọi phép xoay.
-// Bạn hầu như không bao giờ truy cập hay sửa trực tiếp các thành phần (x, y, z, w) của Quaternion.
+> Chi tiết: [docs/basics/quaternion.md](docs/basics/quaternion.md)
 
-// Tạo phép xoay 30 độ quanh trục y
-Quaternion rotation = Quaternion.Euler(0, 30, 0);
+```csharp
+// Unity lưu trữ mọi phép xoay nội bộ dưới dạng Quaternion (không bị gimbal lock).
+Quaternion rotation = Quaternion.Euler(0f, 30f, 0f);
+transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, Time.deltaTime * 5f);
 ```
 
 ### Góc Euler (Euler Angles)
+> Chi tiết: [docs/basics/euler-angles.md](docs/basics/euler-angles.md)
+
 ```csharp
-// Góc Euler là "góc tính theo độ" như 90, 180, 45, 30 độ.
-// Quaternion khác với góc Euler ở chỗ chúng biểu diễn một điểm trên mặt cầu đơn vị (bán kính 1 đơn vị).
+// Tạo Quaternion từ góc độ (X, Y, Z)
+Quaternion rotation = Quaternion.Euler(30f, 10f, 0f);
 
-// Tạo một quaternion biểu diễn 30 độ quanh X, 10 độ quanh Y
-Quaternion rotation = Quaternion.Euler(30, 10, 0);
-
-// Dùng Vector
-Vector3 EulerRotation = new Vector3(30, 10, 0);
-Quaternion rotation = Quaternion.Euler(EulerRotation);
-
-// Chuyển Quaternion của transform sang góc Euler
-Quaternion quaternionAngles = transform.rotation;
-Vector3 eulerAngles = quaternionAngles.eulerAngles;
+// Đọc lại góc Euler từ Quaternion
+Vector3 eulerAngles = transform.rotation.eulerAngles;
 ```
+
+---
 
 ## Di chuyển & Xoay
 
 ### Di chuyển đối tượng
-#### Transform.Translate()
+> Chi tiết: [docs/movement-rotation/move-object.md](docs/movement-rotation/move-object.md)
+
 ```csharp
-// Dịch chuyển transform theo hướng và khoảng cách được chỉ định.
-// Mặc định di chuyển theo không gian cục bộ (local space) của transform.
-public void Translate(Vector3 translation);
-public void Translate(Vector3 translation, Space relativeTo = Space.Self);
+// 1. Transform.Translate() - Dịch chuyển theo không gian cục bộ (mặc định Space.Self)
+transform.Translate(Vector3.forward * (moveSpeed * Time.deltaTime));
 
-transform.Translate(Vector3.right * movementSpeed);
-```
+// 2. Vector3.MoveTowards() - Di chuyển tốc độ không đổi về phía đích
+transform.position = Vector3.MoveTowards(transform.position, targetPos, moveSpeed * Time.deltaTime);
 
-#### Vector3.MoveTowards()
-```csharp
-// Tính toán vị trí nằm giữa điểm hiện tại và điểm đích,
-// nhưng không vượt quá khoảng cách maxDistanceDelta.
-// Thường dùng để di chuyển với tốc độ không đổi (ví dụ: enemy đuổi theo player).
-public static Vector3 MoveTowards(Vector3 current, Vector3 target, float maxDistanceDelta);
+// 3. Vector3.Lerp() - Nội suy tuyến tính giữa hai điểm (t trong [0, 1])
+transform.position = Vector3.Lerp(startPos, endPos, t);
 
-Vector3 targetPosition;
-transform.position = Vector3.MoveTowards(transform.position, targetPosition, Time.deltaTime);
-```
-
-#### Vector3.Lerp()
-```csharp
-// Nội suy tuyến tính giữa hai điểm. Tạo ra sự chuyển đổi mượt mà.
-// Lưu ý: tỉ lệ nội suy tăng tuyến tính theo thời gian nên vật sẽ chậm dần khi gần đích.
-public static Vector3 Lerp(Vector3 startValue, Vector3 endValue, float interpolationRatio);
-
-Vector3 targetPosition;
-float t = 0;
-t += Time.deltaTime * speed;
-transform.position = Vector3.Lerp(transform.position, targetPosition, t);
-```
-
-#### Vector3.SmoothDamp()
-```csharp
-// Thay đổi vector dần dần hướng tới mục tiêu theo thời gian.
-// Vector được làm mượt bằng hàm giống lò xo - giảm chấn, sẽ không bao giờ vượt quá đích.
-// Ứng dụng phổ biến nhất là làm mượt chuyển động của camera theo dõi (follow camera).
-public static Vector3 SmoothDamp(Vector3 current, Vector3 target, ref Vector3 currentVelocity, float smoothTime, float maxSpeed = Mathf.Infinity, float deltaTime = Time.deltaTime);
-
-float smoothTime = 1f;
-Vector3 velocity; // Vector vận tốc được SmoothDamp sử dụng nội bộ, cần truyền vào bằng ref
-Vector3 targetPosition = target.TransformPoint(new Vector3(0, 5, -10));
-// Di chuyển camera mượt mà tới vị trí mục tiêu
-transform.position = Vector3.SmoothDamp(transform.position, targetPosition, ref velocity, smoothTime);
+// 4. Vector3.SmoothDamp() - Làm mượt kiểu lò xo giảm chấn (tốt nhất cho camera follow)
+transform.position = Vector3.SmoothDamp(transform.position, targetPos, ref smoothVelocity, smoothTime);
 ```
 
 ### Xoay đối tượng
-#### Transform.rotation
+> Chi tiết: [docs/movement-rotation/rotate-object.md](docs/movement-rotation/rotate-object.md)
+
 ```csharp
-// Một Quaternion lưu trữ phép xoay của Transform trong không gian thế giới.
-// Quaternion dựa trên số phức và không gặp phải hiện tượng gimbal lock.
-// Unity sử dụng Quaternion nội bộ để biểu diễn mọi phép xoay.
+// Đặt trực tiếp bằng góc Euler (lưu ý phải có từ khóa 'new')
+transform.eulerAngles = new Vector3(0f, 90f, 0f);
 
-transform.rotation = new Quaternion(rotx, roty, rotz, rotw);
-```
+// Xoay cộng dồn mỗi frame
+transform.Rotate(0f, 90f * Time.deltaTime, 0f, Space.Self);
 
-#### Transform.eulerAngles
-```csharp
-// Transform.eulerAngles biểu diễn phép xoay trong không gian thế giới.
-// Điều quan trọng cần hiểu: mặc dù bạn cung cấp các giá trị xoay X, Y, Z để mô tả phép xoay,
-// những giá trị đó KHÔNG được lưu trữ trong rotation. Thay vào đó, X, Y & Z sẽ được chuyển
-// đổi sang định dạng nội bộ của Quaternion.
+// Xoay quanh một điểm trong không gian thế giới
+transform.RotateAround(target.position, Vector3.up, 20f * Time.deltaTime);
 
-transform.eulerAngles = Vector3(rotx, roty, rotz);
-```
+// Hướng trục forward (+Z) về phía mục tiêu
+transform.LookAt(target, Vector3.up);
 
-#### Transform.Rotate()
-```csharp
-// Áp dụng phép xoay quanh tất cả các trục được chỉ định.
-// Mặc định xoay theo không gian cục bộ (Space.Self).
-public void Rotate(Vector3 eulers, Space relativeTo = Space.Self);
-public void Rotate(float xAngle, float yAngle, float zAngle, Space relativeTo = Space.Self);
-
-transform.Rotate(rotx, roty, rotz);
-```
-
-#### Transform.RotateAround()
-```csharp
-// Xoay transform quanh một trục đi qua điểm point trong tọa độ thế giới, với góc angle (độ).
-public void RotateAround(Vector3 point, Vector3 axis, float angle);
-
-// Làm cho đối tượng xoay quanh target với tốc độ 20 độ/giây.
-Transform target;
-transform.RotateAround(target.position, Vector3.up, 20 * Time.deltaTime);
-```
-
-#### Transform.LookAt()
-```csharp
-// Hướng trục Z dương (forward) của đối tượng vào một vị trí trong không gian thế giới.
-public void LookAt(Transform target);
-public void LookAt(Transform target, Vector3 worldUp = Vector3.up);
-
-// Xoay vector forward của đối tượng để trỏ vào Transform target.
-Transform target;
-transform.LookAt(target);
-
-// Tương tự như trên, nhưng đặt tham số worldUp là Vector3.left trong ví dụ này sẽ làm
-// cho đối tượng xoay nghiêng sang một bên.
-transform.LookAt(target, Vector3.left);
-```
-
-#### Quaternion.LookRotation()
-```csharp
-// Tạo một phép xoay với hướng forward và upwards được chỉ định.
-// Hữu ích để xoay đối tượng luôn hướng về phía mục tiêu.
-public static Quaternion LookRotation(Vector3 forward, Vector3 upwards = Vector3.up);
-
-// Đoạn code sau xoay đối tượng hướng về phía target.
+// Tạo Quaternion nhìn theo một vector hướng
 Vector3 direction = target.position - transform.position;
-Quaternion rotation = Quaternion.LookRotation(direction);
-transform.rotation = rotation;
+if (direction.sqrMagnitude > 0.0001f)
+{
+    transform.rotation = Quaternion.LookRotation(direction);
+}
+
+// Xoay từ hướng này sang hướng khác
+transform.rotation = Quaternion.FromToRotation(Vector3.up, hit.normal);
+
+// Trích xuất góc và trục xoay
+transform.rotation.ToAngleAxis(out float angle, out Vector3 axis);
 ```
 
-#### Quaternion.FromToRotation()
-```csharp
-// Tạo một phép xoay (Quaternion) mà xoay từ fromDirection sang toDirection.
-public static Quaternion FromToRotation(Vector3 fromDirection, Vector3 toDirection);
-
-// Đặt rotation sao cho trục y của transform nằm dọc theo trục z.
-transform.rotation = Quaternion.FromToRotation(Vector3.up, transform.forward);
-```
-
-#### Quaternion.ToAngleAxis()
-```csharp
-// Chuyển đổi một phép xoay sang dạng angle-axis (góc tính bằng độ).
-// Nói cách khác, trích xuất cả góc lẫn trục mà quaternion này đại diện.
-public void ToAngleAxis(out float angle, out Vector3 axis);
-
-// Trích xuất phép xoay angle-axis từ rotation của transform
-float angle = 0.0f;
-Vector3 axis = Vector3.zero;
-transform.rotation.ToAngleAxis(out angle, out axis);
-```
+---
 
 ## Vật lý (Physics)
-### Raycast
+
+### Rigidbody (Unity 6)
+> Hướng dẫn đầy đủ về Dynamic/Kinematic, Damping, `PhysicsMaterial` và Profiling: [docs/physics/rigidbody.md](docs/physics/rigidbody.md)
 
 ```csharp
-void FixedUpdate() {
-    // Dịch trái bit index của layer (8) để lấy bit mask
-    int layerMask = 1 << 8;
+// Luôn thao tác vật lý trong FixedUpdate()
+private void FixedUpdate()
+{
+    // Unity 6+: dùng linearVelocity & linearDamping (Unity < 6 dùng velocity & drag)
+    rb.linearVelocity = new Vector3(moveInput.x * speed, rb.linearVelocity.y, moveInput.y * speed);
 
-    // Đoạn này sẽ chỉ bắn ray đối với collider ở layer 8.
-    // Nhưng thay vào đó ta muốn va chạm với mọi thứ NGOẠI TRỪ layer 8.
-    // Toán tử ~ sẽ đảo bitmask, tức là "không phải layer 8".
-    layerMask = ~layerMask;
-
-    RaycastHit hit;
-    // Kiểm tra ray có giao với bất kỳ đối tượng nào không, loại trừ layer của player
-    if (Physics.Raycast(transform.position, transform.TransformDirection(Vector3.forward), out hit, Mathf.Infinity, layerMask)) {
-        Debug.DrawRay(transform.position, transform.TransformDirection(Vector3.forward) * hit.distance, Color.yellow);
-        Debug.Log("Did Hit");
+    // Đẩy tức thì (nhảy, vụ nổ)
+    if (jumpRequested)
+    {
+        rb.AddForce(Vector3.up * jumpImpulse, ForceMode.Impulse);
+        jumpRequested = false;
     }
+}
+```
+
+### Raycast
+> Chi tiết LayerMask, `RaycastNonAlloc`, SphereCast & Physics2D: [docs/physics/raycast.md](docs/physics/raycast.md)
+
+```csharp
+// Loại trừ layer 8 bằng toán tử đảo bit (~)
+int layerMask = ~(1 << 8);
+
+if (Physics.Raycast(transform.position, transform.forward, out RaycastHit hit, 50f, layerMask))
+{
+    Debug.DrawRay(transform.position, transform.forward * hit.distance, Color.yellow);
+    Debug.Log($"Chạm {hit.collider.name} tại {hit.point}");
 }
 ```
 
 ### Va chạm & Kích hoạt (Collisions & Triggers)
-
-> Để có hướng dẫn đầy đủ về ma trận va chạm, sự kiện 2D và các mẫu thường gặp, xem [Collisions & Triggers](docs/physics/collisions.md)
-
-#### Sự kiện va chạm (Phản hồi vật lý)
+> Hướng dẫn đầy đủ kèm ma trận va chạm & sự kiện 2D: [docs/physics/collisions.md](docs/physics/collisions.md)
 
 ```csharp
-// Được gọi khi va chạm bắt đầu
-void OnCollisionEnter(Collision collision)
+// Va chạm vật lý (yêu cầu cả 2 có Collider và ít nhất 1 có Rigidbody)
+private void OnCollisionEnter(Collision collision)
 {
-    Debug.Log("Hit: " + collision.gameObject.name);
-    
-    // Truy cập chi tiết va chạm
-    Vector3 impactVelocity = collision.relativeVelocity;
     ContactPoint contact = collision.GetContact(0);
-    Vector3 hitPoint = contact.point;
+    Debug.Log($"Va chạm với {collision.gameObject.name} tại {contact.point}");
 }
 
-// Được gọi mỗi frame trong khi va chạm
-void OnCollisionStay(Collision collision) { }
-
-// Được gọi khi va chạm kết thúc
-void OnCollisionExit(Collision collision) { }
-```
-
-#### Sự kiện trigger (Không phản hồi vật lý)
-
-```csharp
-// Được gọi khi vào trigger (yêu cầu collider có tick "Is Trigger")
-void OnTriggerEnter(Collider other)
+// Trigger (không đẩy vật lý; ít nhất 1 Collider tick "Is Trigger")
+private void OnTriggerEnter(Collider other)
 {
     if (other.CompareTag("Player"))
     {
-        // Nhặt vật phẩm, vào vùng, v.v.
         Destroy(gameObject);
     }
 }
 
-// Được gọi mỗi frame trong khi ở trong trigger
-void OnTriggerStay(Collider other) { }
-
-// Được gọi khi ra khỏi trigger
-void OnTriggerExit(Collider other) { }
+// Tương đương 2D: OnCollisionEnter2D(Collision2D) / OnTriggerEnter2D(Collider2D)
 ```
-
-#### Tương đương 2D
-```csharp
-void OnCollisionEnter2D(Collision2D collision) { }
-void OnTriggerEnter2D(Collider2D other) { }
-// Cũng có: OnCollisionStay2D, OnCollisionExit2D, OnTriggerStay2D, OnTriggerExit2D
-```
-
-#### Yêu cầu
-- Cả hai đối tượng cần có **Collider** (hoặc Collider2D)
-- Ít nhất một đối tượng cần có **Rigidbody** (hoặc Rigidbody2D)
-- Với trigger: Tick **"Is Trigger"** trên ít nhất một collider
 
 ### Bỏ qua va chạm (Ignore Collision)
-```csharp
-// Làm cho hệ thống phát hiện va chạm bỏ qua tất cả va chạm giữa collider1 và collider2.
-public static void IgnoreCollision(Collider collider1, Collider collider2, bool ignore = true);
+> Chi tiết `Physics.IgnoreLayerCollision` & 2D: [docs/physics/ignore-collision.md](docs/physics/ignore-collision.md)
 
-// Ở đây ta tắt phát hiện va chạm giữa collider của đạn (bullet) và đồng minh (ally).
-Transform bullet;
-Transform ally;
-Physics.IgnoreCollision(bullet.GetComponent<Collider>(), ally.GetComponent<Collider>());
+```csharp
+Physics.IgnoreCollision(bulletCollider, ownerCollider, ignore: true);
 ```
+
+---
 
 ## Đầu vào (Input)
 
-### Bàn phím (Keyboard)
+### Hệ thống Input mới (Unity 6)
+> Hướng dẫn đầy đủ (Input Actions, Rebinding runtime, Gamepad, Touch): [docs/input/new-input-system.md](docs/input/new-input-system.md)
 
-```csharp
-// Trả về true trong frame mà người dùng bắt đầu nhấn phím
-if (Input.GetKeyDown(KeyCode.Space)) {
-    Debug.Log("Phím Space đã được nhấn");
-}
-
-// Jump cũng được gán cho Space trong Input Manager
-if (Input.GetButtonDown("Jump")) {
-    Debug.Log("Thực hiện hành động");
-}
-```
-
-### Chuột (Mouse)
-
-```csharp
-if (Input.GetAxis("Mouse X") < 0) {
-    Debug.Log("Chuột di chuyển sang trái");
-}
-
-if (Input.GetAxis("Mouse Y") > 0) {
-    Debug.Log("Chuột di chuyển lên trên");
-}
-
-if (Input.GetMouseButtonDown(0)) {
-    Debug.Log("Đã nhấn nút chuột chính (trái).");
-}
-
-if (Input.GetMouseButtonDown(1)) {
-    Debug.Log("Đã nhấn nút chuột phụ (phải).");
-}
-
-if (Input.GetMouseButtonDown(2)) {
-    Debug.Log("Đã nhấn nút chuột giữa.");
-}
-```
-
-### Cảm ứng (Touch)
-```csharp
-if (Input.touchCount > 0) {
-    touch = Input.GetTouch(0);
-
-    if (touch.phase == TouchPhase.Began) {
-        Debug.Log("Bắt đầu chạm");
-    }
-
-    if (touch.phase == TouchPhase.Moved) {
-        Debug.Log("Đang di chuyển ngón tay");
-    }
-
-    if (touch.phase == TouchPhase.Ended) {
-        Debug.Log("Kết thúc chạm");
-    }
-}
-```
-
-### Hệ thống Input mới (New Input System)
-
-Package Input System là **tiêu chuẩn cho Unity 6** và được khuyến nghị cho mọi dự án mới. Nó cung cấp khả năng xử lý input linh hoạt, đa thiết bị với hỗ trợ rebinding lúc runtime.
-
-> Để có hướng dẫn đầy đủ với mọi ví dụ, xem [New Input System](docs/input/new-input-system.md)
-
-#### Cài đặt nhanh
-```
-Window > Package Manager > Unity Registry > Input System > Install
-Edit > Project Settings > Player > Active Input Handling > Input System Package (New)
-```
-
-#### Truy cập thiết bị trực tiếp
-```csharp
-using UnityEngine.InputSystem;
-
-// Bàn phím
-if (Keyboard.current.spaceKey.wasPressedThisFrame) {
-    Debug.Log("Space được nhấn");
-}
-
-// Chuột
-Vector2 mousePos = Mouse.current.position.ReadValue();
-if (Mouse.current.leftButton.wasPressedThisFrame) {
-    Debug.Log("Click chuột trái tại " + mousePos);
-}
-
-// Tay cầm (luôn kiểm tra null!)
-if (Gamepad.current != null) {
-    Vector2 leftStick = Gamepad.current.leftStick.ReadValue();
-    if (Gamepad.current.buttonSouth.wasPressedThisFrame) {
-        Debug.Log("Đã nhấn nút A/Cross");
-    }
-}
-```
-
-#### Sử dụng Input Actions (Khuyến nghị)
 ```csharp
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class PlayerController : MonoBehaviour
+public class PlayerInputExample : MonoBehaviour
 {
     [SerializeField] private InputActionReference moveAction;
     [SerializeField] private InputActionReference jumpAction;
 
-    void OnEnable()
+    private void OnEnable()
     {
         moveAction.action.Enable();
         jumpAction.action.Enable();
         jumpAction.action.performed += OnJump;
     }
 
-    void OnDisable()
+    private void OnDisable()
     {
         jumpAction.action.performed -= OnJump;
         moveAction.action.Disable();
         jumpAction.action.Disable();
     }
 
-    void Update()
+    private void Update()
     {
         Vector2 move = moveAction.action.ReadValue<Vector2>();
-        transform.Translate(move.x * Time.deltaTime, 0, move.y * Time.deltaTime);
+        transform.Translate(move.x * Time.deltaTime, 0f, move.y * Time.deltaTime);
     }
 
-    void OnJump(InputAction.CallbackContext context)
-    {
-        Debug.Log("Nhảy!");
-    }
+    private void OnJump(InputAction.CallbackContext ctx) => Debug.Log("Nhảy!");
 }
 ```
+
+### Legacy Input (Bàn phím, Chuột, Cảm ứng)
+Xem chi tiết cho dự án cũ tại: [Bàn phím](docs/input/keyboard.md) · [Chuột](docs/input/mouse.md) · [Cảm ứng](docs/input/touch.md).
+
+---
 
 ## Giao diện người dùng (UI)
 
-### Nút bấm (Button)
+### UI Toolkit & Runtime Data Binding (Unity 6)
+> Hướng dẫn đầy đủ UXML, USS & Data Binding hai chiều: [docs/ui/ui-toolkit.md](docs/ui/ui-toolkit.md)
 
 ```csharp
-// Button được dùng để xử lý các click và tương tác của người dùng.
-// Gắn script này vào component Button để phản hồi khi button được nhấn.
+using Unity.Properties;
+using UnityEngine;
+using UnityEngine.UIElements;
 
-using UnityEngine.UI;
+public class PlayerHudData : MonoBehaviour
+{
+    [SerializeField] private int health = 100;
 
-Button myButton = GetComponent<Button>();
-myButton.onClick.AddListener(MyButtonClickHandler);
-
-void MyButtonClickHandler() {
-    Debug.Log("Button đã được nhấn!");
-}
-```
-
-### Thanh trượt (Slider)
-```csharp
-// Slider được dùng để chọn một giá trị trong một khoảng.
-// Gắn script này vào component Slider để phản hồi khi giá trị thay đổi.
-
-using UnityEngine.UI;
-
-Slider mySlider = GetComponent<Slider>();
-mySlider.onValueChanged.AddListener(MySliderValueChangedHandler);
-
-void MySliderValueChangedHandler(float value) {
-    Debug.Log("Giá trị Slider: " + value);
-}
-```
-
-## Âm thanh (Audio)
-
-### Phát âm thanh cơ bản (Basic Audio Play)
-
-```csharp
-public class PlayAudio : MonoBehaviour {
-    public AudioSource audioSource;
-
-    void Start() {
-        // Gọi Play trên một AudioSource đang phát sẽ khiến nó phát lại từ đầu
-        audioSource.Play();
+    [CreateProperty]
+    public int Health
+    {
+        get => health;
+        set => health = value;
     }
 }
+
+// Gắn vào GameObject có UIDocument -> mọi phần tử con tự kế thừa dataSource
+// GetComponent<UIDocument>().rootVisualElement.dataSource = playerHudData;
 ```
+
+### uGUI: Button, Slider & TextMeshPro
+Xem chi tiết: [TextMeshPro & Tối ưu Canvas](docs/ui/textmeshpro-and-canvas.md) · [Button](docs/ui/button.md) · [Slider](docs/ui/slider.md).
+
+```csharp
+using TMPro;
+using UnityEngine.UI;
+
+// Đăng ký nút bấm sạch sẽ (hủy trong OnDisable)
+myButton.onClick.AddListener(OnButtonClicked);
+
+// Cập nhật Slider không kích hoạt sự kiện và cập nhật TMP không tạo rác GC
+volumeSlider.SetValueWithoutNotify(savedVolume);
+scoreText.SetText("Điểm: {0}", currentScore);
+```
+
+---
+
+## Hoạt ảnh & Âm thanh
+
+### Animation & Animator.StringToHash
+> Hướng dẫn đầy đủ Blend Tree, CrossFade, Animation Events & Avatar Mask: [docs/animation/animator.md](docs/animation/animator.md)
+
+```csharp
+private static readonly int SpeedHash = Animator.StringToHash("Speed");
+private static readonly int AttackStateHash = Animator.StringToHash("Attack");
+
+animator.SetFloat(SpeedHash, currentSpeed, 0.1f, Time.deltaTime);
+animator.CrossFadeInFixedTime(AttackStateHash, 0.1f);
+```
+
+### Audio, Mixer & AudioRandomContainer (Unity 6)
+> Hướng dẫn đầy đủ `PlayOneShot`, `AudioMixer` (dB) & `AudioRandomContainer`: [docs/audio/basic-audio-play.md](docs/audio/basic-audio-play.md)
+
+```csharp
+using UnityEngine;
+using UnityEngine.Audio;
+
+// Unity 6: AudioSource.resource nhận cả AudioClip lẫn AudioRandomContainer
+audioSource.resource = footstepRandomContainer;
+audioSource.Play();
+
+// Chuyển đổi Slider [0.0001..1] sang Decibel cho AudioMixer
+mainMixer.SetFloat("MusicVolume", Mathf.Log10(Mathf.Clamp(sliderVal, 0.0001f, 1f)) * 20f);
+```
+
+---
 
 ## Lập trình (Scripting)
 
-### Coroutine
-Coroutine trong Unity là một tính năng mạnh mẽ cho phép bạn tạm dừng thực thi một hàm và tiếp tục nó sau đó. Điều này đặc biệt hữu ích cho các tác vụ cần trải rộng trên nhiều frame, ví dụ như hoạt ảnh, chờ một điều kiện được thỏa mãn, hay xử lý các thao tác bất đồng bộ.
-
-#### Ví dụ coroutine cơ bản
-```csharp
-using UnityEngine;
-using System.Collections;
-
-public class CoroutineExample : MonoBehaviour {
-    void Start() {
-        // Khởi chạy coroutine
-        StartCoroutine(ExampleCoroutine());
-    }
-
-    IEnumerator ExampleCoroutine() {
-        Debug.Log("Coroutine bắt đầu");
-
-        // Chờ 2 giây
-        yield return new WaitForSeconds(2);
-
-        Debug.Log("Coroutine tiếp tục sau 2 giây");
-    }
-}
-```
-
-#### Dùng coroutine cho hành động lặp lại
-Coroutine có thể dùng để thực hiện hành động lặp lại với độ trễ giữa mỗi lần lặp.
-
-```csharp
-IEnumerator RepeatActionCoroutine() {
-    while (true) {
-        Debug.Log("Hành động được thực hiện");
-        
-        // Chờ 1 giây trước khi lặp lại
-        yield return new WaitForSeconds(1);
-    }
-}
-
-// Khởi chạy coroutine
-StartCoroutine(RepeatActionCoroutine());
-```
-
-#### Chờ một điều kiện
-Coroutine cũng có thể chờ một điều kiện đúng rồi mới tiếp tục thực thi.
-
-```csharp
-IEnumerator WaitForConditionCoroutine() {
-    Debug.Log("Đang chờ điều kiện...");
-
-    // Chờ cho tới khi điều kiện thỏa mãn
-    yield return new WaitUntil(() => SomeConditionIsTrue());
-
-    Debug.Log("Điều kiện thỏa mãn, coroutine tiếp tục");
-}
-
-bool SomeConditionIsTrue() {
-    // Thay bằng điều kiện thực tế của bạn
-    return Time.time > 5;
-}
-
-// Khởi chạy coroutine
-StartCoroutine(WaitForConditionCoroutine());
-```
-
-#### Dùng coroutine với Unity Events
-Coroutine có thể được dùng để xử lý sự kiện theo thời gian, ví dụ như fade out một phần tử UI.
-
-```csharp
-IEnumerator FadeOutCoroutine(CanvasGroup canvasGroup, float duration) {
-    float startAlpha = canvasGroup.alpha;
-    float rate = 1.0f / duration;
-    float progress = 0.0f;
-
-    while (progress < 1.0f) {
-        canvasGroup.alpha = Mathf.Lerp(startAlpha, 0, progress);
-        progress += rate * Time.deltaTime;
-
-        yield return null; // Chờ frame tiếp theo
-    }
-
-    canvasGroup.alpha = 0;
-}
-
-// Sử dụng
-CanvasGroup myCanvasGroup = GetComponent<CanvasGroup>();
-StartCoroutine(FadeOutCoroutine(myCanvasGroup, 2.0f));
-```
-
-#### Dừng coroutine
-Bạn có thể dừng một coroutine bằng `StopCoroutine()` hoặc `StopAllCoroutines()`.
-
-```csharp
-Coroutine myCoroutine;
-
-void Start() {
-    myCoroutine = StartCoroutine(ExampleCoroutine());
-}
-
-void StopMyCoroutine() {
-    if (myCoroutine != null) {
-        StopCoroutine(myCoroutine);
-    }
-}
-
-void StopAllMyCoroutines() {
-    StopAllCoroutines();
-}
-```
-
-#### Lưu ý quan trọng
-- Coroutine không phải là thread. Chúng chạy trên main thread và chịu cùng các giới hạn về hiệu năng.
-- Dùng `yield return null;` để chờ frame kế tiếp.
-- Dùng `yield return new WaitForSeconds(seconds);` để chờ một khoảng thời gian cụ thể.
-- Dùng `yield return new WaitUntil(() => condition);` để chờ cho tới khi điều kiện đúng.
-- Coroutine có thể lồng nhau, và bạn có thể `yield return` một coroutine khác.
-
-### Hệ thống sự kiện (Event Systems)
-Unity cung cấp nhiều cách để xử lý sự kiện trong game. Dưới đây là những cách tiếp cận chính:
-
-#### UnityEvent
-UnityEvent là các sự kiện có thể serialize, có thể cấu hình trong Inspector và sử dụng trong script.
+### Async/Await & Unity 6 Awaitable
+> Hướng dẫn đầy đủ `Awaitable`, chuyển Background/Main Thread, `InstantiateAsync` & so sánh với `Task`/`UniTask`: [docs/scripting/asyncawait.md](docs/scripting/asyncawait.md)
 
 ```csharp
 using UnityEngine;
-using UnityEngine.Events;
 
-// UnityEvent cơ bản
-public class BasicEventExample : MonoBehaviour {
-    // Sự kiện này sẽ hiện trong inspector
-    public UnityEvent onGameStart;
-    
-    void Start() {
-        // Phát sự kiện
-        onGameStart?.Invoke();
-    }
-}
-
-// UnityEvent có tham số
-[System.Serializable]
-public class ScoreEvent : UnityEvent<int> { }
-
-public class ParameterizedEventExample : MonoBehaviour {
-    public ScoreEvent onScoreChanged;
-    private int score = 0;
-
-    public void AddScore(int points) {
-        score += points;
-        onScoreChanged?.Invoke(score);
-    }
-}
-```
-
-#### Event và Delegate C#
-Các sự kiện truyền thống của C# cung cấp cách tiếp cận dựa trên code nhiều hơn để xử lý sự kiện.
-
-Delegate là con trỏ hàm type-safe, và event là cách phát tín hiệu tới nhiều listener.
-
-```csharp
-public class GameEvents : MonoBehaviour {
-    // Định nghĩa delegate
-    public delegate void GameStateHandler();
-    public delegate void ScoreHandler(int newScore);
-
-    // Khai báo sự kiện
-    public static event GameStateHandler OnGameStart;
-    public static event GameStateHandler OnGameOver;
-    public static event ScoreHandler OnScoreChanged;
-
-    // Phương thức để kích hoạt sự kiện
-    public static void TriggerGameStart() {
-        OnGameStart?.Invoke();
-    }
-
-    public static void TriggerGameOver() {
-        OnGameOver?.Invoke();
-    }
-
-    public static void TriggerScoreChanged(int newScore) {
-        OnScoreChanged?.Invoke(newScore);
-    }
-}
-
-// Ví dụ sử dụng trong class khác
-public class Player : MonoBehaviour {
-    void OnEnable() {
-        // Đăng ký sự kiện
-        GameEvents.OnGameStart += HandleGameStart;
-        GameEvents.OnGameOver += HandleGameOver;
-    }
-
-    void OnDisable() {
-        // Hủy đăng ký sự kiện
-        GameEvents.OnGameStart -= HandleGameStart;
-        GameEvents.OnGameOver -= HandleGameOver;
-    }
-
-    private void HandleGameStart() {
-        Debug.Log("Game bắt đầu!");
-    }
-
-    private void HandleGameOver() {
-        Debug.Log("Game kết thúc!");
-    }
-}
-```
-
-### Scriptable Objects
-```csharp
-// ScriptableObjects là các vùng chứa dữ liệu, dùng để lưu trữ lượng lớn dữ liệu
-// độc lập với các thể hiện (instance) của class.
-[CreateAssetMenu(fileName = "NewData", menuName = "ScriptableObjects/Data")]
-public class Data : ScriptableObject {
-    public string dataName;
-    public int dataValue;
-}
-
-// Sử dụng
-Data myData = ScriptableObject.CreateInstance<Data>();
-```
-
-### Script Editor tùy chỉnh (Custom Editor Scripts)
-```csharp
-// Script Custom Editor cho phép bạn tạo inspector và cửa sổ tùy chỉnh trong Unity Editor.
-using UnityEditor;
-using UnityEngine;
-
-[CustomEditor(typeof(MyComponent))]
-public class MyComponentEditor : Editor {
-    public override void OnInspectorGUI() {
-        DrawDefaultInspector();
-
-        MyComponent myComponent = (MyComponent)target;
-        if (GUILayout.Button("Do Something")) {
-            myComponent.DoSomething();
-        }
-    }
-}
-```
-
-### Async/Await
-Async/await là mẫu lập trình giúp đơn giản hóa lập trình bất đồng bộ. Nó cho phép bạn viết code bất đồng bộ trông và hoạt động giống code đồng bộ. Điều này đặc biệt hữu ích cho các thao tác tốn thời gian như:
-- Tải tài nguyên
-- Yêu cầu mạng
-- Thao tác với file
-- Tải scene
-
-#### Cấu trúc cơ bản
-```csharp
-using UnityEngine;
-using System.Threading.Tasks;
-using System;
-
-public class AsyncAwaitExample : MonoBehaviour
+public class Unity6AwaitableSample : MonoBehaviour
 {
-    // Cấu trúc async/await cơ bản trong Unity
     private async void Start()
     {
-        Debug.Log("Bắt đầu thao tác async");
-        await Task.Delay(1000); // Chờ 1 giây
-        Debug.Log("Thao tác async hoàn thành");
-    }
+        try
+        {
+            // Tự hủy an toàn khi GameObject bị destroy nhờ destroyCancellationToken
+            await Awaitable.WaitForSecondsAsync(2f, destroyCancellationToken);
 
-    // QUAN TRỌNG: Vòng lặp Update và các phương thức MonoBehaviour phải là void
-    // Chúng không thể là async Task
-    private void Update() { }      // Đúng
-    // private async Task Update() {} // Sai!
+            // Chuyển tính toán nặng sang Background Thread (không gọi Unity API ở đây!)
+            await Awaitable.BackgroundThreadAsync();
+            int total = 42 * 100;
+
+            // Quay lại Main Thread để cập nhật Unity API
+            await Awaitable.MainThreadAsync();
+            Debug.Log($"Kết quả: {total}");
+        }
+        catch (System.OperationCanceledException) { }
+    }
 }
 ```
 
-#### Tải tài nguyên (Loading Resources)
+### Coroutine (Tối ưu GC)
+> Hướng dẫn đầy đủ các lệnh `yield` & quản lý vòng đời: [docs/scripting/coroutines.md](docs/scripting/coroutines.md)
+
 ```csharp
-// Tải tài nguyên bất đồng bộ với theo dõi tiến trình
-private async Task<Texture2D> LoadTextureAsync()
-{
-    var resourcePath = "Textures/MyTexture";
-    var request = Resources.LoadAsync<Texture2D>(resourcePath);
-    
-    while (!request.isDone)
-    {
-        // Báo cáo tiến trình
-        Debug.Log($"Đang tải: {request.progress * 100}%");
-        await Task.Yield(); // Để các thao tác khác tiếp tục
-    }
+// Cache WaitForSeconds làm field để tránh tạo rác GC trong vòng lặp
+private static readonly WaitForSeconds WaitOneSec = new(1f);
 
-    return request.asset as Texture2D;
+private IEnumerator RepeatActionCoroutine()
+{
+    while (true)
+    {
+        Debug.Log("Thực hiện định kỳ");
+        yield return WaitOneSec;
+    }
 }
 ```
 
-#### Yêu cầu web (Web Requests)
+### Hệ thống sự kiện (Event Systems)
+> Chi tiết `UnityEvent<T>`, `event Action<T>` và lưu ý Domain Reload: [docs/scripting/event-systems.md](docs/scripting/event-systems.md)
+
 ```csharp
-// Thực hiện yêu cầu web với theo dõi tiến trình
-private async Task<string> FetchDataAsync(string url)
-{
-    using var request = UnityWebRequest.Get(url);
-    var operation = request.SendWebRequest();
-
-    while (!operation.isDone)
-    {
-        Debug.Log($"Đang tải xuống: {request.downloadProgress * 100}%");
-        await Task.Yield();
-    }
-
-    if (request.result != UnityWebRequest.Result.Success)
-        throw new Exception($"Tải dữ liệu thất bại: {request.error}");
-
-    return request.downloadHandler.text;
-}
+public event System.Action<int> OnScoreChanged; // Nhanh, gọn, type-safe
+[SerializeField] private UnityEngine.Events.UnityEvent<int> onScoreChangedInspector;
 ```
 
-#### Tải scene (Scene Loading)
+### ScriptableObjects & Event Channels
+> Hướng dẫn đầy đủ Data Container, Event Channel & Runtime Set: [docs/scripting/scriptable-objects.md](docs/scripting/scriptable-objects.md) · 👉 [Mã nguồn mẫu Event Channel](Patterns/ScriptableObjectEvents/README.md)
+
 ```csharp
-// Tải scene bất đồng bộ với theo dõi tiến trình
-private async Task LoadSceneAsync(string sceneName)
+[CreateAssetMenu(fileName = "EnemyStats", menuName = "Game/Stats/Enemy Stats")]
+public class EnemyStatsSO : ScriptableObject
 {
-    var operation = SceneManager.LoadSceneAsync(sceneName);
-    operation.allowSceneActivation = false; // Không kích hoạt ngay
-
-    while (operation.progress < 0.9f) // 0.9 là tiến trình trước khi kích hoạt
-    {
-        Debug.Log($"Đang tải scene: {operation.progress * 100}%");
-        await Task.Yield();
-    }
-
-    Debug.Log("Scene đã sẵn sàng để kích hoạt");
-    operation.allowSceneActivation = true;
+    [Min(1)] public int maxHealth = 100;
+    [Range(0.5f, 20f)] public float moveSpeed = 4.5f;
 }
 ```
 
-#### Thao tác song song (Parallel Operations)
-```csharp
-// Chạy nhiều thao tác async song song
-private async Task LoadGameAssetsAsync()
-{
-    try
-    {
-        // Bắt đầu nhiều thao tác đồng thời
-        var textureTask = LoadTextureAsync();
-        var dataTask = FetchDataAsync("https://api.example.com/gamedata");
-        var sceneTask = LoadSceneAsync("Level1");
+### Quản lý Asset (Addressables) & Save/Load
+- 📦 **[Quản lý Asset & Addressables](docs/scripting/addressables-and-assets.md)** – `AssetReferenceT<T>`, `LoadAssetAsync`, `InstantiateAsync` và quy tắc bắt buộc `Addressables.Release(handle)`.
+- 💾 **[Lưu & Tải dữ liệu (Save/Load)](docs/scripting/save-and-load.md)** – `PlayerPrefs`, JSON + `Application.persistentDataPath`, ghi nguyên tử (`.tmp` + `.bak`) và di trú `version`.
 
-        // Chờ tất cả task hoàn thành
-        await Task.WhenAll(textureTask, dataTask, sceneTask);
-        
-        // Tất cả asset đã được tải
-        Debug.Log("Tất cả asset đã được tải thành công");
-    }
-    catch (Exception e)
-    {
-        Debug.LogError($"Tải asset thất bại: {e.Message}");
-    }
-}
-```
+### Custom Editor & Inspector Attributes
+> Chi tiết Attributes (`[Header]`, `[Range]`, `[RequireComponent]`, `[ContextMenu]`), `SerializedProperty` và **UI Toolkit `CreateInspectorGUI()`**: [docs/scripting/custom-editor-scripts.md](docs/scripting/custom-editor-scripts.md)
 
-#### Xử lý hết giờ (Timeout Handling)
-```csharp
-// Triển khai timeout cho thao tác async
-private async Task<T> WithTimeout<T>(Task<T> task, TimeSpan timeout)
-{
-    var timeoutTask = Task.Delay(timeout);
-    var completedTask = await Task.WhenAny(task, timeoutTask);
-    
-    if (completedTask == timeoutTask)
-        throw new TimeoutException("Thao tác đã hết giờ");
-            
-    return await task; // Trích kết quả hoặc truyền tiếp exception
-}
+---
 
-// Ví dụ hoàn chỉnh sử dụng xử lý timeout
-private async Task InitializeGameAsync()
-{
-    try
-    {
-        // Hiển thị màn hình loading
-        ShowLoadingUI();
+## Hiệu năng & Kiến trúc
 
-        // Bắt đầu nhiều thao tác tải với timeout
-        var loadingTask = Task.WhenAll(
-            LoadTextureAsync(),
-            FetchDataAsync("https://api.example.com/gamedata"),
-            LoadSceneAsync("MainLevel")
-        );
+### Tối ưu Hiệu năng & Giảm GC
+> Hướng dẫn đầy đủ kèm Profiler & Unity 6.4 Project Auditor: [docs/performance/optimization-and-gc.md](docs/performance/optimization-and-gc.md)
 
-        // Chờ tất cả thao tác với timeout 30 giây
-        await WithTimeout(loadingTask, TimeSpan.FromSeconds(30));
+- Dùng **`TryGetComponent<T>(out var c)`** và cache trong `Awake()` thay vì gọi `GetComponent` trong `Update()`.
+- Dùng **`CompareTag("Player")`** thay vì `gameObject.tag == "Player"`.
+- Cache **`Animator.StringToHash()`** và **`Shader.PropertyToID()`**.
+- Dùng **`Physics.RaycastNonAlloc` / `OverlapSphereNonAlloc`** với mảng cấp phát sẵn.
+- Cache **`WaitForSeconds`** (hoặc chuyển sang Unity 6 **`Awaitable`**) và tránh **LINQ / nối chuỗi** trong `Update()`.
+- Bọc log bằng **`[Conditional("UNITY_EDITOR")]`** để tự động xóa khỏi bản Release.
 
-        // Ẩn màn hình loading
-        HideLoadingUI();
-        Debug.Log("Khởi tạo game thành công");
-    }
-    catch (TimeoutException)
-    {
-        Debug.LogError("Khởi tạo game đã hết giờ");
-        ShowRetryButton();
-    }
-    catch (Exception e)
-    {
-        Debug.LogError($"Khởi tạo game thất bại: {e.Message}");
-        ShowErrorUI();
-    }
-}
-```
+### Tổ chức Dự án, SOLID & Best Practices
+> Hướng dẫn đầy đủ cấu trúc `_Project/`, quy ước đặt tên C#, Assembly Definitions (`.asmdef`), Domain Reload & Git: [docs/architecture/project-organization.md](docs/architecture/project-organization.md)
 
-#### Thực hành tốt (Best Practices)
-Khi sử dụng async/await trong Unity, hãy tuân theo các thực hành tốt sau:
-
-1. Luôn xử lý exception trong các phương thức async
-2. Dùng `Task.Yield()` thay vì `Task.Delay()` cho các thao tác theo từng frame
-3. Lưu ý rằng `async void` chỉ nên dùng cho event handler và phương thức MonoBehaviour
-4. Dùng `CancellationToken` khi có thể để hỗ trợ hủy bỏ
-5. Triển khai xử lý timeout cho các thao tác mạng
-6. Không chặn main thread bằng `.Result` hoặc `.Wait()`
-7. Dùng `Task.WhenAll` cho các thao tác song song
+---
 
 ## Các mẫu thiết kế (Design Patterns)
+
 ### Singleton
+> Chi tiết Generic `Singleton<T>`, `DontDestroyOnLoad`, Domain Reload và khi nào KHÔNG nên dùng Singleton: [docs/design-patterns/singleton.md](docs/design-patterns/singleton.md)
+
+### Service Locator & Dependency Injection
+> Thay thế "God Singleton" bằng `ServiceLocator`, tiêm phụ thuộc thuần C# và giới thiệu **VContainer**: [docs/design-patterns/service-locator-and-di.md](docs/design-patterns/service-locator-and-di.md)
+
+### Object Pooling (`UnityEngine.Pool`)
+> Hướng dẫn đầy đủ **`UnityEngine.Pool.ObjectPool<T>`**: [docs/design-patterns/object-pooling-pattern.md](docs/design-patterns/object-pooling-pattern.md) · 👉 [Xem triển khai đầy đủ (Unity 6)](Patterns/ObjectPooling/README.md)
 
 ```csharp
-// Định nghĩa class singleton
-public class SingletonClass: MonoBehaviour {
-    private static SingletonClass instance;
-
-    public static SingletonClass Instance { get { return instance; } }
-
-    private void Awake() {
-        if (instance != null && instance != this) {
-            Destroy(this.gameObject);
-        } else {
-            instance = this;
-        }
-    }
-
-    public void SomeFunction() {
-    }
-}
-
-// Sử dụng trong class khác
-public class AnotherClass: MonoBehaviour {
-
-    private void Awake() {
-       SingletonClass.Instance.SomeFunction();
-    }
-}
-```
-
-### Factory Pattern (Mẫu Factory)
-```csharp
-// Interface cho enemy
-public interface IEnemy {
-    void Attack();
-    void TakeDamage(int damage);
-}
-
-// Triển khai cụ thể của enemy: Goblin
-public class Goblin : IEnemy {
-    public void Attack() => Debug.Log("Goblin đang tấn công!");
-    public void TakeDamage(int damage) => Debug.Log($"Goblin nhận {damage} sát thương.");
-}
-
-// Triển khai cụ thể của enemy: Orc
-public class Orc : IEnemy {
-    public void Attack() => Debug.Log("Orc đang tấn công!");
-    public void TakeDamage(int damage) => Debug.Log($"Orc nhận {damage} sát thương.");
-}
-
-// Interface factory để tạo enemy
-public interface IEnemyFactory {
-    IEnemy CreateEnemy();
-}
-
-// Triển khai factory cụ thể: GoblinFactory
-public class GoblinFactory : IEnemyFactory {
-    public IEnemy CreateEnemy() => new Goblin();
-}
-
-// Triển khai factory cụ thể: OrcFactory
-public class OrcFactory : IEnemyFactory {
-    public IEnemy CreateEnemy() => new Orc();
-}
-
-// Class khách hàng dùng factory để tạo và tương tác với enemy
-public class GameManager : MonoBehaviour {
-    private void Start() {
-        InteractWithEnemy(new GoblinFactory());
-        InteractWithEnemy(new OrcFactory());
-
-        // Bạn có thể bổ sung triển khai IEnemy mới
-        // mà không cần sửa code khách hàng hiện tại
-        // tuân theo nguyên tắc open/closed của thiết kế SOLID
-    }
-
-    private void InteractWithEnemy(IEnemyFactory factory) {
-        IEnemy enemy = factory.CreateEnemy();
-
-        // Tương tác nhất quán bất kể loại enemy
-        enemy.Attack();
-        enemy.TakeDamage(20);
-    }
-}
-```
-
-### Observer Pattern (Mẫu quan sát)
-```csharp
-// Interface observer
-public interface IObserver {
-    void UpdateObserver(string message);
-}
-
-// Triển khai cụ thể của observer
-public class ConcreteObserver : IObserver {
-    private string name;
-
-    public ConcreteObserver(string name) {
-        this.name = name;
-    }
-
-    public void UpdateObserver(string message) {
-        Debug.Log($"{name} nhận tin nhắn: {message}");
-    }
-}
-
-// Class Subject
-public class Subject {
-    private List<IObserver> observers = new List<IObserver>();
-
-    public void AddObserver(IObserver observer) {
-        observers.Add(observer);
-    }
-
-    public void RemoveObserver(IObserver observer) {
-        observers.Remove(observer);
-    }
-
-    public void NotifyObservers(string message) {
-        foreach (var observer in observers) {
-            observer.UpdateObserver(message);
-        }
-    }
-}
-
-// Ví dụ sử dụng
-public class ObserverExample : MonoBehaviour {
-    private void Start() {
-        Subject subject = new Subject();
-
-        ConcreteObserver observer1 = new ConcreteObserver("Observer 1");
-        ConcreteObserver observer2 = new ConcreteObserver("Observer 2");
-
-        subject.AddObserver(observer1);
-        subject.AddObserver(observer2);
-
-        // Thông báo tới tất cả observer
-        subject.NotifyObservers("Xin chào các Observer!");
-    }
-}
-
-```
-
-### Command Pattern (Mẫu lệnh)
-```csharp
-// Interface Command
-public interface ICommand {
-    void Execute();
-}
-
-// Các class command cụ thể
-public class MoveCommand : ICommand {
-    private Transform transform;
-    private Vector3 direction;
-    private float distance;
-
-    public MoveCommand(Transform transform, Vector3 direction, float distance) {
-        this.transform = transform;
-        this.direction = direction;
-        this.distance = distance;
-    }
-
-    public void Execute() {
-        transform.Translate(direction * distance);
-    }
-}
-
-// Class Invoker
-public class CommandInvoker {
-    private Stack<ICommand> commandStack = new Stack<ICommand>();
-
-    public void ExecuteCommand(ICommand command) {
-        commandStack.Push(command);
-        command.Execute();
-    }
-
-    public void Undo() {
-        if (commandStack.Count > 0) {
-            var command = commandStack.Pop();
-            // Triển khai phương thức undo nếu cần
-        }
-    }
-}
-
-// Sử dụng
-public class CommandUser : MonoBehaviour {
-    private CommandInvoker invoker = new CommandInvoker();
-
-    void Update() {
-        if (Input.GetKeyDown(KeyCode.UpArrow)) {
-            ICommand moveUp = new MoveCommand(transform, Vector3.up, 1.0f);
-            invoker.ExecuteCommand(moveUp);
-        }
-
-        // Bổ sung thêm các hướng khác và invoker.Undo() để undo
-    }
-}
-```
-
-### State Pattern (Mẫu trạng thái)
-State Pattern cho phép một đối tượng thay đổi hành vi khi trạng thái bên trong thay đổi. Nó đóng gói hành vi riêng cho từng trạng thái và làm cho các chuyển đổi trạng thái trở nên tường minh.
-
-#### Ví dụ cơ bản
-```csharp
-// Interface State
-public interface IState {
-    void Enter();
-    void Update();
-    void Exit();
-}
-
-// Ví dụ triển khai state
-public class IdleState : IState {
-    public void Enter() => Debug.Log("Đã vào Idle State");
-    public void Update() => Debug.Log("Đang cập nhật Idle State");
-    public void Exit() => Debug.Log("Đã thoát Idle State");
-}
-
-// State machine quản lý chuyển đổi trạng thái
-public class StateMachine : MonoBehaviour {
-    private IState currentState;
-
-    public void ChangeState(IState newState) {
-        currentState?.Exit();
-        currentState = newState;
-        currentState?.Enter();
-    }
-
-    private void Update() {
-        currentState?.Update();
-    }
-}
-```
-
-#### Ví dụ chi tiết - Hệ thống hướng dẫn game
-Một ví dụ hoàn chỉnh cho thấy cách triển khai hệ thống hướng dẫn/tutorial game bằng State Pattern. Triển khai này minh họa cách:
-- Quản lý các trạng thái tutorial khác nhau (di chuyển, chiến đấu, túi đồ)
-- Xử lý chuyển đổi trạng thái
-- Theo dõi tiến trình của người chơi qua tutorial
-
-👉 [Xem triển khai đầy đủ](Patterns/StatePattern/README.md)
-
-### Strategy Pattern (Mẫu chiến lược)
-Strategy Pattern định nghĩa một họ các thuật toán, đóng gói từng thuật toán, và làm cho chúng có thể thay thế cho nhau. Mẫu này cho phép thuật toán thay đổi độc lập với các client sử dụng nó.
-
-#### Ví dụ cơ bản
-```csharp
-// Interface Strategy
-public interface IStrategy {
-    void Execute();
-}
-
-// Ví dụ triển khai strategy
-public class AttackStrategy : IStrategy {
-    public void Execute() => Debug.Log("Đang thực hiện tấn công!");
-}
-
-// Class Context sử dụng strategy
-public class Character : MonoBehaviour {
-    private IStrategy strategy;
-
-    public void SetStrategy(IStrategy newStrategy) {
-        strategy = newStrategy;
-    }
-
-    public void ExecuteStrategy() {
-        strategy?.Execute();
-    }
-}
-```
-
-#### Ví dụ chi tiết - Hệ thống chiến đấu
-Một ví dụ hoàn chỉnh cho thấy cách triển khai hệ thống chiến đấu linh hoạt bằng Strategy Pattern. Triển khai này minh họa cách:
-- Định nghĩa các chiến lược tấn công khác nhau (cận chiến, tầm xa, diện rộng)
-- Chuyển đổi giữa các chiến lược lúc runtime
-- Đóng gói các thuật toán chiến đấu
-
-👉 [Xem triển khai đầy đủ](Patterns/StrategyPattern/README.md)
-
-### Object Pooling Pattern (Mẫu pooling đối tượng)
-```csharp
-using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Pool;
 
-public class ObjectPool : MonoBehaviour
-{
-    [System.Serializable]
-    public class Pool
-    {
-        public string tag;
-        public GameObject prefab;
-        public int size;
-    }
-
-    public List<Pool> pools;
-    public Dictionary<string, Queue<GameObject>> poolDictionary;
-
-    private void Start()
-    {
-        poolDictionary = new Dictionary<string, Queue<GameObject>>();
-
-        foreach (Pool pool in pools)
-        {
-            Queue<GameObject> objectPool = new Queue<GameObject>();
-
-            for (int i = 0; i < pool.size; i++)
-            {
-                GameObject obj = Instantiate(pool.prefab);
-                obj.SetActive(false);
-                objectPool.Enqueue(obj);
-            }
-
-            poolDictionary.Add(pool.tag, objectPool);
-        }
-    }
-
-    public GameObject SpawnFromPool(string tag, Vector3 position, Quaternion rotation)
-    {
-        if (!poolDictionary.ContainsKey(tag))
-        {
-            Debug.LogWarning("Pool với tag " + tag + " không tồn tại.");
-            return null;
-        }
-
-        GameObject objectToSpawn = poolDictionary[tag].Dequeue();
-
-        objectToSpawn.SetActive(true);
-        objectToSpawn.transform.position = position;
-        objectToSpawn.transform.rotation = rotation;
-
-        poolDictionary[tag].Enqueue(objectToSpawn);
-
-        return objectToSpawn;
-    }
-}
-
-// Ví dụ sử dụng
-public class GameManager : MonoBehaviour
-{
-    public ObjectPool objectPool;
-
-    private void Update()
-    {
-        if (Input.GetKeyDown(KeyCode.Space))
-        {
-            objectPool.SpawnFromPool("Bullet", transform.position, Quaternion.identity);
-        }
-    }
-}
+var pool = new ObjectPool<GameObject>(
+    createFunc: () => Instantiate(bulletPrefab),
+    actionOnGet: obj => obj.SetActive(true),
+    actionOnRelease: obj => obj.SetActive(false),
+    actionOnDestroy: obj => Destroy(obj),
+    collectionCheck: true,
+    defaultCapacity: 20,
+    maxSize: 100
+);
 ```
 
-### Chain of Responsibility Pattern (Mẫu chuỗi trách nhiệm)
-Chain of Responsibility tạo ra một chuỗi các đối tượng handler cho một yêu cầu. Mỗi handler chứa tham chiếu tới handler kế tiếp trong chuỗi và quyết định xử lý yêu cầu hoặc chuyển tiếp cho handler kế tiếp.
+### Observer Pattern
+> Chi tiết C# `event Action<T>`, `IObserver` và SO Event Channel: [docs/design-patterns/observer-pattern.md](docs/design-patterns/observer-pattern.md) · 👉 [Triển khai SO Event Channels](Patterns/ScriptableObjectEvents/README.md)
 
-#### Ví dụ cơ bản
-```csharp
-// Interface Handler
-public interface IHandler {
-    void SetNext(IHandler handler);
-    void HandleRequest(string request);
-}
+### MVP / MVVM Pattern
+> Tách biệt Model C# thuần khỏi View UI để dễ Unit Test & kết hợp UI Toolkit Data Binding: [docs/design-patterns/mvp-mvvm-pattern.md](docs/design-patterns/mvp-mvvm-pattern.md)
 
-// Lớp handler cơ sở
-public abstract class BaseHandler : IHandler {
-    protected IHandler nextHandler;
+### Factory Pattern
+> Đóng gói logic khởi tạo đối tượng theo nguyên tắc Open/Closed: [docs/design-patterns/factory-pattern.md](docs/design-patterns/factory-pattern.md)
 
-    public void SetNext(IHandler handler) {
-        nextHandler = handler;
-    }
+### Command Pattern (Undo/Redo)
+> Triển khai đầy đủ `ICommand` với `Execute()`, `Undo()` và `Redo()`: [docs/design-patterns/command-pattern.md](docs/design-patterns/command-pattern.md)
 
-    public virtual void HandleRequest(string request) {
-        if (nextHandler != null) {
-            nextHandler.HandleRequest(request);
-        }
-    }
-}
+### State Pattern
+> Quản lý máy trạng thái hữu hạn (FSM): [docs/design-patterns/state-pattern.md](docs/design-patterns/state-pattern.md) · 👉 [Xem triển khai đầy đủ - Hệ thống Onboarding](Patterns/StatePattern/README.md)
 
-// Các handler cụ thể
-public class UIHandler : BaseHandler {
-    public override void HandleRequest(string request) {
-        if (request == "UI_CLICK") {
-            Debug.Log("UI Handler: Đang xử lý click UI");
-        } else {
-            base.HandleRequest(request);
-        }
-    }
-}
+### Strategy Pattern
+> Hoán đổi thuật toán chiến đấu/AI lúc runtime: [docs/design-patterns/strategy-pattern.md](docs/design-patterns/strategy-pattern.md) · 👉 [Xem triển khai đầy đủ - Hệ thống chiến đấu](Patterns/StrategyPattern/README.md)
 
-public class GameplayHandler : BaseHandler {
-    public override void HandleRequest(string request) {
-        if (request == "PLAYER_MOVE") {
-            Debug.Log("Gameplay Handler: Đang xử lý di chuyển người chơi");
-        } else {
-            base.HandleRequest(request);
-        }
-    }
-}
+### Chain of Responsibility Pattern
+> Xử lý yêu cầu/input theo chuỗi ưu tiên: [docs/design-patterns/chain-of-responsibility-pattern.md](docs/design-patterns/chain-of-responsibility-pattern.md) · 👉 [Xem triển khai đầy đủ - Hệ thống xử lý đầu vào](Patterns/ChainOfResponsibility/README.md)
 
-// Sử dụng
-public class InputManager : MonoBehaviour {
-    private IHandler handlerChain;
+---
 
-    private void Start() {
-        // Thiết lập chuỗi
-        var uiHandler = new UIHandler();
-        var gameplayHandler = new GameplayHandler();
-        
-        uiHandler.SetNext(gameplayHandler);
-        handlerChain = uiHandler;
-    }
+## Ứng dụng thực tế (Practical Use Cases)
 
-    private void Update() {
-        // Ví dụ: Xử lý các loại input khác nhau
-        if (Input.GetMouseButtonDown(0)) {
-            handlerChain.HandleRequest("UI_CLICK");
-        }
-        if (Input.GetKeyDown(KeyCode.W)) {
-            handlerChain.HandleRequest("PLAYER_MOVE");
-        }
-    }
-}
-```
-
-#### Ví dụ chi tiết - Hệ thống xử lý đầu vào
-Một ví dụ hoàn chỉnh cho thấy cách triển khai hệ thống xử lý input mạnh mẽ bằng Chain of Responsibility Pattern. Triển khai này minh họa cách:
-- Xử lý các loại input khác nhau (UI, gameplay, cutscene)
-- Xử lý input dựa trên trạng thái game
-- Nối nhiều handler với nhau
-
-👉 [Xem triển khai đầy đủ](Patterns/ChainOfResponsibility/README.md)
-
-## Phím tắt (Shortcuts)
-
-### Chỉnh sửa Scene View
-```
-Q - Công cụ Pan
-W - Công cụ Move
-E - Công cụ Rotate
-R - Công cụ Scale
-T - Công cụ Rect
-Y - Công cụ Transform
-
-CTRL/CMD + Z - Undo
-CTRL/CMD + Y - Redo
-CTRL/CMD + S - Save
-CTRL/CMD + P - Play/Stop
-CTRL/CMD + SHIFT + P - Pause
-```
-
-### Điều hướng Scene View
-```
-Alt + Left Click - Xoay quanh pivot của scene view
-Alt + Right Click - Phóng to/thu nhỏ
-Middle Mouse - Xoay
-Middle Mouse + Alt - Phóng to/thu nhỏ
-F - Focus vào đối tượng đang chọn
-CTRL/CMD + ALT + F - Frame đối tượng đang chọn
-Hold Right Click - Nhìn tự do (kiểu FPS)
-```
-
-### Quản lý Hierarchy
-```
-CTRL/CMD + SHIFT + N - Tạo GameObject rỗng
-ALT + SHIFT + N - Tạo GameObject con rỗng
-CTRL/CMD + D - Nhân bản đối tượng đang chọn
-CTRL/CMD + ALT + F - Frame đối tượng đang chọn
-F2 - Đổi tên đối tượng đang chọn
-Delete - Xóa đối tượng đang chọn
-```
-
-### Bố cục (Layout)
-```
-CTRL/CMD + 1-5 - Chuyển giữa các layout
-SHIFT + Space - Bật/tắt phóng to cửa sổ hiện tại
-```
-
-## Các trường hợp sử dụng thực tế (Practical Use Cases)
+### Cinemachine 3 Camera (Unity 6)
+> Hướng dẫn nâng cấp từ Cinemachine 2, điều khiển `CinemachineCamera`, chuyển Priority & Screen Shake: [docs/practical-use-cases/cinemachine-3-camera.md](docs/practical-use-cases/cinemachine-3-camera.md)
 
 ### Kiểm tra đối tượng có ở trên mặt đất không
+> [Ví dụ đầy đủ](docs/practical-use-cases/check-if-object-is-on-the-ground.md)
 
 ```csharp
-RaycastHit hit;
-
-// Khác với ví dụ này, phần lớn thời gian bạn nên truyền layerMask làm tham số cuối
-// để chỉ bắn ray xuống mặt đất
-if (Physics.Raycast(transform.position, Vector3.down, out hit, 0.5f)) {
-   Debug.log("Đã chạm thứ gì đó bên dưới!");
+if (Physics.Raycast(transform.position + Vector3.up * 0.1f, Vector3.down, out RaycastHit hit, 0.6f, groundMask))
+{
+    Debug.Log("Đang đứng trên mặt đất!");
 }
 ```
 
 ### Lấy transform của một Bone trên cơ thể
+> [Ví dụ đầy đủ](docs/practical-use-cases/get-the-transform-of-a-body-bone.md)
 
 ```csharp
-Animator animator;
-
-Transform transform = animator.GetBoneTransform(HumanBodyBones.Head);
+Transform headBone = animator.GetBoneTransform(HumanBodyBones.Head);
 ```
 
 ### Làm cho đối tượng hướng về camera
+> [Ví dụ đầy đủ](docs/practical-use-cases/make-object-look-at-the-camera.md)
 
 ```csharp
-var camPosition = Camera.main.transform.position;
-
+Vector3 camPosition = Camera.main.transform.position;
 transform.rotation = Quaternion.LookRotation(transform.position - camPosition);
 ```
 
-### Camera theo dõi & xoay quanh (follow & orbit)
-
-[Ví dụ đầy đủ](docs/practical-use-cases/camera-follow-orbit.md) – theo dõi mượt mà dùng `Vector3.SmoothDamp` đồng thời xoay quanh qua input yaw/pitch.
+### Camera theo dõi & xoay quanh (Custom Script)
+> [Ví dụ đầy đủ](docs/practical-use-cases/camera-follow-orbit.md)
 
 ```csharp
-// Cộng dồn input yaw/pitch
 yaw += lookInput.x * orbitSpeed * Time.deltaTime;
 pitch = Mathf.Clamp(pitch - lookInput.y * orbitSpeed * Time.deltaTime, pitchLimits.x, pitchLimits.y);
 
-// Tạo phép xoay và đặt vị trí camera
 Quaternion rotation = Quaternion.AngleAxis(yaw, Vector3.up) * Quaternion.AngleAxis(pitch, Vector3.right);
 Vector3 desiredPosition = target.position + rotation * followOffset;
 transform.position = Vector3.SmoothDamp(transform.position, desiredPosition, ref velocity, followSmoothTime);
@@ -1513,11 +575,10 @@ transform.rotation = Quaternion.LookRotation(target.position - transform.positio
 ```
 
 ### Làm mờ phần tử UI (Fade UI element)
-
-[Ví dụ đầy đủ](docs/practical-use-cases/fade-ui-element.md) – fade `CanvasGroup` được điều khiển bằng coroutine cho prompt và panel HUD.
+> [Ví dụ đầy đủ](docs/practical-use-cases/fade-ui-element.md)
 
 ```csharp
-IEnumerator Fade(CanvasGroup group, float targetAlpha, float duration)
+private IEnumerator Fade(CanvasGroup group, float targetAlpha, float duration)
 {
     float start = group.alpha;
     float time = 0f;
@@ -1532,30 +593,47 @@ IEnumerator Fade(CanvasGroup group, float targetAlpha, float duration)
 ```
 
 ### Tải scene tiếp theo
+> [Ví dụ đầy đủ](docs/practical-use-cases/load-next-scene.md)
 
 ```csharp
-var nextSceneToLoad = SceneManager.GetActiveScene().buildIndex + 1;
-var totalSceneCount = SceneManager.sceneCountInBuildSettings;
-
-if (nextSceneToLoad < totalSceneCount) {
-  SceneManager.LoadScene(nextSceneToLoad);
+int nextSceneIndex = SceneManager.GetActiveScene().buildIndex + 1;
+if (nextSceneIndex < SceneManager.sceneCountInBuildSettings)
+{
+    SceneManager.LoadScene(nextSceneIndex);
 }
 ```
 
-## Sắp tới (TBD - To Be Documented)
+---
 
-Các chủ đề sau được lên kế hoạch thêm vào tài liệu:
+## Phím tắt Editor (Shortcuts)
 
-### Lập trình
-- [ ] Các chủ đề lập trình nâng cao sắp ra mắt
+Xem bảng đầy đủ tại: [Chỉnh sửa Scene View](docs/shortcuts/scene-view-editing.md) · [Điều hướng Scene View](docs/shortcuts/scene-view-navigation.md) · [Quản lý Hierarchy](docs/shortcuts/hierarchy-management.md) · [Bố cục (Layout)](docs/shortcuts/layout.md).
+
+```text
+Q / W / E / R / T / Y     - Pan / Move / Rotate / Scale / Rect / Transform
+CTRL/CMD + P              - Play / Stop
+CTRL/CMD + SHIFT + P      - Pause
+F                         - Focus đối tượng đang chọn
+Hold Right Click + WASD   - Bay tự do kiểu FPS trong Scene View
+CTRL/CMD + SHIFT + N      - Tạo GameObject rỗng
+CTRL/CMD + D              - Nhân bản đối tượng đang chọn
+SHIFT + Space             - Phóng to / thu nhỏ cửa sổ hiện tại
+```
+
+---
+
+## Nguồn tham khảo & Dự án mã nguồn mở
+
+Dự án này được biên dịch, đối chiếu và học hỏi từ:
+
+- [ozankasikci/unity-cheat-sheet](https://github.com/ozankasikci/unity-cheat-sheet) — Tài liệu gốc ban đầu của bản dịch tiếng Việt.
+- [Unity-Technologies/game-programming-patterns-demo](https://github.com/Unity-Technologies/game-programming-patterns-demo) — Mã nguồn mẫu chính thức *Level up your code with game programming patterns* (`ObjectPool<T>`, MVP, Command Undo/Redo, Observer).
+- [Unity-Technologies/open-project-1](https://github.com/Unity-Technologies/open-project-1) — Kiến trúc ScriptableObject Event Channels (*Chop Chop*).
+- [jaayap/Unity_Best_Practices](https://github.com/jaayap/Unity_Best_Practices) — Thực hành tốt về tổ chức thư mục, SOLID, Assembly Definitions và kiến trúc Unity.
+- [Unity 6 Official Documentation](https://docs.unity3d.com/Manual/index.html) — Tài liệu kỹ thuật chính thức Unity 6.0 – 6.4 / 6.3 LTS.
 
 ---
 
 <div align="center">
-  <p><em>Được dịch từ bản gốc <a href="https://github.com/ozankasikci/unity-cheat-sheet">ozankasikci/unity-cheat-sheet</a> ❤️</em></p>
+  <p><em>Đóng góp cho tài liệu? Xem <a href="CONTRIBUTING.md">Hướng dẫn đóng góp (CONTRIBUTING.md)</a> ❤️</em></p>
 </div>
-
----
-
-> **Nguồn gốc (bản tiếng Anh):** [https://github.com/ozankasikci/unity-cheat-sheet/blob/master/README.md](https://github.com/ozankasikci/unity-cheat-sheet/blob/master/README.md)  
-> Repo gốc: [ozankasikci/unity-cheat-sheet](https://github.com/ozankasikci/unity-cheat-sheet) - Vui lòng tham khảo bản gốc để có thông tin cập nhật nhất.
