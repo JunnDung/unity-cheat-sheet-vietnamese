@@ -69,9 +69,40 @@ function collectHeadings(mdContent, slugFn) {
 }
 
 const markdownLinkRegex = /\[[^\]]*\]\(([^)]+)\)/g;
+const docsifyHashHrefRegex = /href=["']#\/([^"'#?]+)(?:#([^"']+))?["']/g;
+const localAssetRefRegex = /(?:href|src)=["'](assets\/[^"']+)["']/g;
 
 function stripCodeBlocks(content) {
   return content.replace(/```[\s\S]*?```/g, '');
+}
+
+function checkDocsifyHtmlRoutes(filePath) {
+  const relFile = path.relative(repoRoot, filePath);
+  const content = stripCodeBlocks(fs.readFileSync(filePath, 'utf8'));
+
+  for (const match of content.matchAll(docsifyHashHrefRegex)) {
+    const route = match[1].replace(/\/+$/, '');
+    if (!route) continue;
+    const candidate = route.endsWith('.md')
+      ? path.join(docsDir, route)
+      : path.join(docsDir, `${route}.md`);
+    if (!fs.existsSync(candidate)) {
+      errors.push(`[Broken Docsify route] ${relFile} -> #/${route}`);
+    }
+  }
+}
+
+function checkIndexHtmlAssets() {
+  const indexPath = path.join(docsDir, 'index.html');
+  const html = fs.readFileSync(indexPath, 'utf8');
+  for (const match of html.matchAll(localAssetRefRegex)) {
+    const assetRel = match[1];
+    const assetAbs = path.join(docsDir, assetRel);
+    if (!fs.existsSync(assetAbs)) {
+      errors.push(`[Missing asset] docs/index.html -> ${assetRel}`);
+    }
+  }
+  checkDocsifyHtmlRoutes(indexPath);
 }
 
 function checkLinksInFile(filePath, isDocsifyFile) {
@@ -132,8 +163,13 @@ const mdFiles = walk(repoRoot, (p) => p.endsWith('.md'));
 for (const file of mdFiles) {
   const isDocsify = file.startsWith(docsDir + path.sep);
   checkLinksInFile(file, isDocsify);
+  if (isDocsify) {
+    checkDocsifyHtmlRoutes(file);
+  }
   checkCodeQuality(file);
 }
+
+checkIndexHtmlAssets();
 
 const csFiles = walk(path.join(repoRoot, 'Patterns'), (p) => p.endsWith('.cs'));
 for (const file of csFiles) {
