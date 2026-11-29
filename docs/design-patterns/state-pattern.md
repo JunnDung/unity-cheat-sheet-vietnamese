@@ -40,7 +40,7 @@ Một ví dụ hoàn chỉnh cho thấy cách triển khai hệ thống hướng
 - Xử lý chuyển đổi trạng thái
 - Theo dõi tiến trình của người chơi qua tutorial
 
-👉 [Xem triển khai đầy đủ](../../../Patterns/StatePattern/README.md)
+👉 [Xem triển khai đầy đủ](https://github.com/JunnDung/unity-cheat-sheet-vietnamese/blob/main/Patterns/StatePattern/README.md)
 
 ---
 

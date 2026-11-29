@@ -77,7 +77,7 @@ Một ví dụ hoàn chỉnh cho thấy cách triển khai hệ thống xử lý
 - Xử lý input dựa trên trạng thái game
 - Nối nhiều handler với nhau
 
-👉 [Xem triển khai đầy đủ](../../../Patterns/ChainOfResponsibility/README.md)
+👉 [Xem triển khai đầy đủ](https://github.com/JunnDung/unity-cheat-sheet-vietnamese/blob/main/Patterns/ChainOfResponsibility/README.md)
 
 ---
 

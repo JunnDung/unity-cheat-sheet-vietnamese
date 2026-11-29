@@ -34,7 +34,7 @@ Một ví dụ hoàn chỉnh cho thấy cách triển khai hệ thống chiến 
 - Chuyển đổi giữa các chiến lược lúc runtime
 - Đóng gói các thuật toán chiến đấu
 
-👉 [Xem triển khai đầy đủ](../../../Patterns/StrategyPattern/README.md)
+👉 [Xem triển khai đầy đủ](https://github.com/JunnDung/unity-cheat-sheet-vietnamese/blob/main/Patterns/StrategyPattern/README.md)
 
 ---
 

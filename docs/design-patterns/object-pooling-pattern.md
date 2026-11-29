@@ -1,77 +1,104 @@
-﻿# Unity Object Pooling - Tối Ưu Hiệu Năng
+﻿# Unity Object Pooling - Tối Ưu Hiệu Năng & Giảm GC
+
+`Instantiate()` và `Destroy()` liên tục (ví dụ: bắn đạn, hiệu ứng hạt, quái sinh liên tục) tạo ra rác bộ nhớ **Garbage Collection (GC)** và gây giật khung hình (FPS spike). **Object Pooling** tái sử dụng lại các đối tượng đã tắt thay vì hủy và tạo mới.
+
+## Cách chuẩn Unity hiện đại: `UnityEngine.Pool.ObjectPool<T>` (Khuyến nghị)
+
+Từ Unity 2021 trở lên và tiêu chuẩn trên **Unity 6**, Unity đã tích hợp sẵn namespace **`UnityEngine.Pool`** (dùng cấu trúc Stack LIFO cực nhanh, có sẵn cơ chế kiểm tra trả trùng `collectionCheck` và giới hạn `maxSize`).
 
 ```csharp
-using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Pool;
 
-public class ObjectPool : MonoBehaviour
+public class BulletPoolManager : MonoBehaviour
 {
-    [System.Serializable]
-    public class Pool
+    [SerializeField] private Bullet bulletPrefab;
+    [SerializeField] private int defaultCapacity = 20;
+    [SerializeField] private int maxSize = 100;
+
+    private IObjectPool<Bullet> pool;
+
+    private void Awake()
     {
-        public string tag;
-        public GameObject prefab;
-        public int size;
+        pool = new ObjectPool<Bullet>(
+            createFunc: CreateBullet,
+            actionOnGet: OnTakeFromPool,
+            actionOnRelease: OnReturnedToPool,
+            actionOnDestroy: OnDestroyPoolObject,
+            collectionCheck: true,   // Báo lỗi ở Editor nếu vô tình Release cùng 1 object 2 lần
+            defaultCapacity: defaultCapacity,
+            maxSize: maxSize
+        );
     }
 
-    public List<Pool> pools;
-    public Dictionary<string, Queue<GameObject>> poolDictionary;
-
-    private void Start()
+    private Bullet CreateBullet()
     {
-        poolDictionary = new Dictionary<string, Queue<GameObject>>();
-
-        foreach (Pool pool in pools)
-        {
-            Queue<GameObject> objectPool = new Queue<GameObject>();
-
-            for (int i = 0; i < pool.size; i++)
-            {
-                GameObject obj = Instantiate(pool.prefab);
-                obj.SetActive(false);
-                objectPool.Enqueue(obj);
-            }
-
-            poolDictionary.Add(pool.tag, objectPool);
-        }
+        Bullet bullet = Instantiate(bulletPrefab);
+        bullet.SetPool(pool);
+        return bullet;
     }
 
-    public GameObject SpawnFromPool(string tag, Vector3 position, Quaternion rotation)
+    private void OnTakeFromPool(Bullet bullet)
     {
-        if (!poolDictionary.ContainsKey(tag))
-        {
-            Debug.LogWarning("Pool với tag " + tag + " không tồn tại.");
-            return null;
-        }
+        bullet.gameObject.SetActive(true);
+    }
 
-        GameObject objectToSpawn = poolDictionary[tag].Dequeue();
+    private void OnReturnedToPool(Bullet bullet)
+    {
+        bullet.gameObject.SetActive(false);
+    }
 
-        objectToSpawn.SetActive(true);
-        objectToSpawn.transform.position = position;
-        objectToSpawn.transform.rotation = rotation;
+    private void OnDestroyPoolObject(Bullet bullet)
+    {
+        Destroy(bullet.gameObject);
+    }
 
-        poolDictionary[tag].Enqueue(objectToSpawn);
-
-        return objectToSpawn;
+    public Bullet Spawn(Vector3 position, Quaternion rotation)
+    {
+        Bullet bullet = pool.Get();
+        bullet.transform.SetPositionAndRotation(position, rotation);
+        return bullet;
     }
 }
 
-// Ví dụ sử dụng
-public class GameManager : MonoBehaviour
+public class Bullet : MonoBehaviour
 {
-    public ObjectPool objectPool;
+    private IObjectPool<Bullet> pool;
+    private bool isReleased;
 
-    private void Update()
+    public void SetPool(IObjectPool<Bullet> ownerPool) => pool = ownerPool;
+
+    private void OnEnable()
     {
-        if (Input.GetKeyDown(KeyCode.Space))
-        {
-            objectPool.SpawnFromPool("Bullet", transform.position, Quaternion.identity);
-        }
+        isReleased = false;
+    }
+
+    public void Despawn()
+    {
+        // Chống gọi Release 2 lần trong cùng frame (ví dụ vừa trúng đạn vừa hết thời gian sống)
+        if (isReleased) return;
+        isReleased = true;
+        pool.Release(this);
     }
 }
 ```
 
+> **Lưu ý quan trọng:**
+> - **`UnityEngine.Pool.ObjectPool<T>` không thread-safe** — chỉ sử dụng trên Main Thread.
+> - **Luôn reset trạng thái đối tượng** (vận tốc `Rigidbody.linearVelocity = Vector3.zero`, `TrailRenderer.Clear()`, HP, timer) khi lấy ra hoặc trả về pool!
+> - Đặt `collectionCheck: true` lúc phát triển để bắt sớm bug trả trùng object về pool.
+
+## Ví dụ chi tiết - Hệ thống bắn đạn với `ObjectPool<T>` (Unity 6)
+
+Xem bộ script hoàn chỉnh gồm `IPoolable`, `PooledProjectile`, `ProjectilePoolManager` và `WeaponShooter` (tương thích Unity 6 `linearVelocity` & `Awaitable`):
+
+👉 [Xem triển khai đầy đủ](https://github.com/JunnDung/unity-cheat-sheet-vietnamese/blob/main/Patterns/ObjectPooling/README.md)
+
+## Cạm bẫy của Pool tự viết bằng `Queue` đơn giản
+
+Nhiều hướng dẫn cũ thường lấy `Dequeue()` rồi lập tức `Enqueue()` lại vào hàng đợi. Cách đó có nhược điểm lớn: **nếu toàn bộ pool đang bận, viên đạn mới sẽ cướp và dịch chuyển một viên đạn đang bay giữa màn hình!** Dùng `UnityEngine.Pool.ObjectPool<T>` với `Get()` / `Release()` rõ ràng sẽ giải quyết triệt để lỗi này và tự mở rộng khi cần (tới giới hạn `maxSize`).
+
 ---
 
 > **Nguồn gốc (bản tiếng Anh):** [https://github.com/ozankasikci/unity-cheat-sheet/blob/master/docs/design-patterns/object-pooling-pattern.md](https://github.com/ozankasikci/unity-cheat-sheet/blob/master/docs/design-patterns/object-pooling-pattern.md)  
-> Repo gốc: [ozankasikci/unity-cheat-sheet](https://github.com/ozankasikci/unity-cheat-sheet) - Vui lòng tham khảo bản gốc để có thông tin cập nhật nhất.
+> Đã nâng cấp lên `UnityEngine.Pool.ObjectPool<T>` theo chuẩn *Unity 6* và *Unity Game Programming Patterns*.
