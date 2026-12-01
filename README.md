@@ -1,8 +1,14 @@
 # Unity Cheat Sheet (Tiếng Việt) — Chuẩn Unity 6 & C#
 
-> 🌐 **Đọc bản Web (GitHub Pages — Dark/Light Mode, Tìm kiếm `Ctrl+K`):** [https://junndung.github.io/unity-cheat-sheet-vietnamese/](https://junndung.github.io/unity-cheat-sheet-vietnamese/)  
-> **Bản dịch & mở rộng tiếng Việt từ:** [ozankasikci/unity-cheat-sheet](https://github.com/ozankasikci/unity-cheat-sheet)  
-> Được cập nhật liên tục theo chuẩn **Unity 6 (6.0 – 6.4 / 6.3 LTS)** và tổng hợp thực hành tốt từ các dự án mã nguồn mở Unity tiêu biểu (Unity Official Patterns, Open Project, Unity Best Practices).
+[![GitHub Pages](https://github.com/JunnDung/unity-cheat-sheet-vietnamese/actions/workflows/pages.yml/badge.svg)](https://junndung.github.io/unity-cheat-sheet-vietnamese/)
+[![Validate Docs](https://github.com/JunnDung/unity-cheat-sheet-vietnamese/actions/workflows/validate-docs.yml/badge.svg)](https://github.com/JunnDung/unity-cheat-sheet-vietnamese/actions/workflows/validate-docs.yml)
+[![Unity 6](https://img.shields.io/badge/Unity-6.0--6.4%20%7C%206.3%20LTS-171717?style=flat)](docs/unity-6/whats-new-and-migration.md)
+[![Latest Release](https://img.shields.io/github/v/release/JunnDung/unity-cheat-sheet-vietnamese?style=flat&color=1d4ed8)](https://github.com/JunnDung/unity-cheat-sheet-vietnamese/releases)
+[![Language](https://img.shields.io/badge/Ng%C3%B4n%20ng%E1%BB%AF-Ti%E1%BA%BFng%20Vi%E1%BB%87t-3f3f46?style=flat)](https://junndung.github.io/unity-cheat-sheet-vietnamese/)
+
+> **Đọc bản Web (GitHub Pages — Light/Dark Mode, Tìm kiếm `Ctrl+K`, Mục lục 3 cột):** [junndung.github.io/unity-cheat-sheet-vietnamese](https://junndung.github.io/unity-cheat-sheet-vietnamese/)  
+> **Liên kết nhanh:** [Bảng chuyển đổi Unity 6](docs/unity-6/whats-new-and-migration.md) · [Mã nguồn mẫu Patterns](Patterns/ObjectPooling/README.md) · [Đóng góp](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)  
+> *Khởi nguồn từ bản dịch tiếng Việt của [ozankasikci/unity-cheat-sheet](https://github.com/ozankasikci/unity-cheat-sheet), mở rộng theo chuẩn **Unity 6 (6.0–6.4 / 6.3 LTS)** và các dự án mã nguồn mở tiêu biểu.*
 
 ---
 
@@ -663,5 +669,5 @@ Dự án này được biên dịch, đối chiếu và học hỏi từ:
 ---
 
 <div align="center">
-  <p><em>Đóng góp cho tài liệu? Xem <a href="CONTRIBUTING.md">Hướng dẫn đóng góp (CONTRIBUTING.md)</a> ❤️</em></p>
+  <p><em>Muốn đóng góp hoặc đề xuất chủ đề mới? Xem <a href="CONTRIBUTING.md">Hướng dẫn đóng góp</a> · <a href="CODE_OF_CONDUCT.md">Quy tắc ứng xử</a> · <a href="CHANGELOG.md">Lịch sử thay đổi</a></em></p>
 </div>
