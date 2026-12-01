@@ -1,11 +1,13 @@
 (function () {
   const THEME_STORAGE_KEY = 'ucs-theme';
+  const OPEN_GROUPS_KEY = 'ucs-open-sidebar-groups';
 
   const CATEGORY_LABELS = {
     'unity-6': 'Unity 6 & Di trú',
     basics: 'Cơ bản',
     'movement-rotation': 'Di chuyển & Xoay',
-    physics: 'Vật lý',
+    physics: 'Vật lý & Điều khiển',
+    'ai-navigation': 'AI & NavMesh',
     input: 'Đầu vào (Input)',
     ui: 'Giao diện (UI)',
     animation: 'Hoạt ảnh',
@@ -17,6 +19,8 @@
     'practical-use-cases': 'Ứng dụng thực tế',
     shortcuts: 'Phím tắt Editor'
   };
+
+  let tocObserver = null;
 
   function getPreferredTheme() {
     try {
@@ -57,7 +61,7 @@
   }
 
   function focusSearch() {
-    if (window.innerWidth <= 900) {
+    if (window.innerWidth <= 860) {
       setSidebarOpen(true);
     }
     const input = document.querySelector('.sidebar .search input[type="search"]');
@@ -66,6 +70,191 @@
         input.focus();
         input.select();
       }, 40);
+    }
+  }
+
+  function loadOpenGroups() {
+    try {
+      const raw = sessionStorage.getItem(OPEN_GROUPS_KEY);
+      if (raw) return new Set(JSON.parse(raw));
+    } catch (_) {}
+    return null;
+  }
+
+  function saveOpenGroups(set) {
+    try {
+      sessionStorage.setItem(OPEN_GROUPS_KEY, JSON.stringify(Array.from(set)));
+    } catch (_) {}
+  }
+
+  function setupCollapsibleSidebar() {
+    const topList = document.querySelector('.sidebar-nav > ul');
+    if (!topList) return;
+
+    const savedGroups = loadOpenGroups();
+    const openGroups = savedGroups || new Set();
+    const defaultOpenIndices = new Set([1, 2, 7]); // Unity 6, Cơ bản, Lập trình
+
+    Array.from(topList.children).forEach(function (li, idx) {
+      const childUl = li.querySelector(':scope > ul');
+      if (!childUl) return;
+
+      // Extract category title cleanly
+      let labelText = '';
+      if (!li.classList.contains('ucs-cat-group')) {
+        const directP = li.querySelector(':scope > p');
+        if (directP) {
+          labelText = directP.textContent.trim();
+          directP.remove();
+        } else {
+          // Text nodes directly inside <li> before <ul>
+          const textNodes = [];
+          Array.from(li.childNodes).forEach(function (node) {
+            if (node.nodeType === Node.TEXT_NODE && node.textContent.trim()) {
+              textNodes.push(node);
+            }
+          });
+          labelText = textNodes.map(function (n) { return n.textContent.trim(); }).join(' ');
+          textNodes.forEach(function (n) { n.remove(); });
+        }
+
+        if (!labelText) return;
+
+        li.classList.add('ucs-cat-group');
+        li.setAttribute('data-cat-name', labelText);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ucs-cat-toggle';
+        btn.innerHTML =
+          '<span>' +
+          labelText.replace(/</g, '&lt;') +
+          '</span>' +
+          '<svg class="ucs-cat-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+
+        btn.addEventListener('click', function () {
+          const nowOpen = !li.classList.contains('is-open');
+          li.classList.toggle('is-open', nowOpen);
+          btn.setAttribute('aria-expanded', String(nowOpen));
+          const current = loadOpenGroups() || openGroups;
+          if (nowOpen) current.add(labelText);
+          else current.delete(labelText);
+          saveOpenGroups(current);
+        });
+
+        li.insertBefore(btn, childUl);
+      }
+
+      const catName = li.getAttribute('data-cat-name') || '';
+      const hasActive = Boolean(li.querySelector('li.active'));
+      const shouldOpen =
+        hasActive ||
+        (savedGroups ? savedGroups.has(catName) : defaultOpenIndices.has(idx));
+
+      li.classList.toggle('is-open', shouldOpen);
+      const toggle = li.querySelector(':scope > .ucs-cat-toggle');
+      if (toggle) toggle.setAttribute('aria-expanded', String(shouldOpen));
+    });
+  }
+
+  function buildPageToc(section, isHome) {
+    if (tocObserver) {
+      tocObserver.disconnect();
+      tocObserver = null;
+    }
+
+    const tocAside = document.getElementById('ucs-toc-aside');
+    const existingInline = section.querySelector('.ucs-inline-toc');
+    if (existingInline) existingInline.remove();
+
+    if (isHome) {
+      document.body.classList.add('ucs-no-toc');
+      if (tocAside) tocAside.innerHTML = '';
+      return;
+    }
+
+    const headings = Array.from(section.querySelectorAll('h2[id], h3[id]'));
+    if (headings.length < 2) {
+      document.body.classList.add('ucs-no-toc');
+      if (tocAside) tocAside.innerHTML = '';
+      return;
+    }
+
+    document.body.classList.remove('ucs-no-toc');
+
+    function createTocItems(isInline) {
+      const ul = document.createElement('ul');
+      if (!isInline) ul.className = 'ucs-toc-list';
+
+      headings.forEach(function (h) {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.className = 'ucs-toc-link' + (h.tagName === 'H3' ? ' is-h3' : '');
+        a.href = '#' + h.id;
+        a.setAttribute('data-target-id', h.id);
+        a.textContent = h.textContent.replace(/#$/, '').trim();
+        a.addEventListener('click', function (e) {
+          e.preventDefault();
+          h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (isInline) {
+            const details = a.closest('details');
+            if (details) details.open = false;
+          }
+        });
+        li.appendChild(a);
+        ul.appendChild(li);
+      });
+
+      return ul;
+    }
+
+    // Desktop sticky right TOC
+    if (tocAside) {
+      tocAside.innerHTML = '<p class="ucs-toc-title">Trong trang này</p>';
+      tocAside.appendChild(createTocItems(false));
+    }
+
+    // Mobile/Tablet collapsible inline TOC right after H1
+    const h1 = section.querySelector('h1');
+    if (h1) {
+      const details = document.createElement('details');
+      details.className = 'ucs-inline-toc';
+      details.innerHTML =
+        '<summary><span>Trong trang này (' +
+        headings.length +
+        ' mục)</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>';
+      details.appendChild(createTocItems(true));
+      h1.insertAdjacentElement('afterend', details);
+    }
+
+    // Scroll-Spy via IntersectionObserver
+    const tocLinks = tocAside ? Array.from(tocAside.querySelectorAll('.ucs-toc-link')) : [];
+    function setActiveId(id) {
+      tocLinks.forEach(function (link) {
+        link.classList.toggle('is-active', link.getAttribute('data-target-id') === id);
+      });
+    }
+
+    if (headings[0]) setActiveId(headings[0].id);
+
+    if ('IntersectionObserver' in window && tocLinks.length > 0) {
+      tocObserver = new IntersectionObserver(
+        function (entries) {
+          const visible = entries.filter(function (entry) {
+            return entry.isIntersecting;
+          });
+          if (visible.length > 0) {
+            setActiveId(visible[0].target.id);
+          }
+        },
+        {
+          rootMargin: '-72px 0px -70% 0px',
+          threshold: 0
+        }
+      );
+      headings.forEach(function (h) {
+        tocObserver.observe(h);
+      });
     }
   }
 
@@ -109,7 +298,6 @@
       });
     }
 
-    // Keyboard shortcuts: Ctrl/Cmd+K or / for Search, Esc to close sidebar
     document.addEventListener('keydown', function (e) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -118,7 +306,9 @@
       }
       if (
         e.key === '/' &&
-        !['INPUT', 'TEXTAREA', 'SELECT'].includes((document.activeElement && document.activeElement.tagName) || '')
+        !['INPUT', 'TEXTAREA', 'SELECT'].includes(
+          (document.activeElement && document.activeElement.tagName) || ''
+        )
       ) {
         e.preventDefault();
         focusSearch();
@@ -129,7 +319,6 @@
       }
     });
 
-    // Scroll progress bar & back-to-top button
     let ticking = false;
     window.addEventListener(
       'scroll',
@@ -154,9 +343,8 @@
       { passive: true }
     );
 
-    // Close mobile sidebar after selecting a link
     document.addEventListener('click', function (e) {
-      if (window.innerWidth > 900) return;
+      if (window.innerWidth > 860) return;
       const anchor = e.target.closest('.sidebar-nav a, .search .matching-post a');
       if (anchor) {
         setSidebarOpen(false);
@@ -172,7 +360,7 @@
     const routeFile = (vm && vm.route && vm.route.file) || 'README.md';
     const isHome = routePath === '/' || routeFile === 'README.md';
 
-    // 1. Update active state in top navbar
+    // 1. Active nav link in header
     document.querySelectorAll('.ucs-nav-link').forEach(function (link) {
       const prefix = link.getAttribute('data-route-prefix');
       if (!prefix) return;
@@ -180,9 +368,9 @@
       link.classList.toggle('is-active', active);
     });
 
-    // 2. Inject Breadcrumb on non-home pages
-    const existingBreadcrumb = section.querySelector('.ucs-breadcrumb');
-    if (existingBreadcrumb) existingBreadcrumb.remove();
+    // 2. Breadcrumb + reading time on doc pages
+    const existingTopbar = section.querySelector('.ucs-doc-topbar');
+    if (existingTopbar) existingTopbar.remove();
 
     if (!isHome) {
       const parts = routePath.replace(/^\/+/, '').split('/').filter(Boolean);
@@ -191,28 +379,30 @@
       const categorySlug = parts.length > 1 ? parts[0] : '';
       const categoryLabel = CATEGORY_LABELS[categorySlug] || categorySlug;
 
-      const nav = document.createElement('nav');
-      nav.className = 'ucs-breadcrumb';
-      nav.setAttribute('aria-label', 'Đường dẫn trang');
+      const words = (section.textContent || '').trim().split(/\s+/).filter(Boolean).length;
+      const minutes = Math.max(1, Math.round(words / 210));
 
-      let html = '<a href="#/">Trang chủ</a>';
+      const topbar = document.createElement('div');
+      topbar.className = 'ucs-doc-topbar';
+
+      let crumbHtml = '<nav class="ucs-breadcrumb" aria-label="Đường dẫn trang"><a href="#/">Trang chủ</a>';
       if (categoryLabel) {
-        html +=
-          '<span class="ucs-breadcrumb-sep" aria-hidden="true">/</span>' +
-          '<span>' +
+        crumbHtml +=
+          '<span class="ucs-breadcrumb-sep" aria-hidden="true">/</span><span>' +
           categoryLabel +
           '</span>';
       }
-      html +=
-        '<span class="ucs-breadcrumb-sep" aria-hidden="true">/</span>' +
-        '<span class="ucs-breadcrumb-current">' +
+      crumbHtml +=
+        '<span class="ucs-breadcrumb-sep" aria-hidden="true">/</span><span class="ucs-breadcrumb-current">' +
         titleText.replace(/</g, '&lt;') +
-        '</span>';
-      nav.innerHTML = html;
-      section.insertBefore(nav, section.firstChild);
+        '</span></nav>';
+
+      topbar.innerHTML =
+        crumbHtml + '<span class="ucs-read-time">~' + minutes + ' phút đọc</span>';
+      section.insertBefore(topbar, section.firstChild);
     }
 
-    // 3. Wrap tables for clean mobile horizontal scrolling
+    // 3. Wrap tables cleanly
     section.querySelectorAll('table').forEach(function (table) {
       if (table.parentElement && table.parentElement.classList.contains('ucs-table-wrap')) return;
       const wrapper = document.createElement('div');
@@ -221,7 +411,7 @@
       wrapper.appendChild(table);
     });
 
-    // 4. Semantic callout styling on blockquotes
+    // 4. Semantic callout styling
     section.querySelectorAll('blockquote').forEach(function (bq) {
       const text = (bq.textContent || '').trim().toLowerCase();
       if (
@@ -241,15 +431,18 @@
       }
     });
 
-    // 5. Ensure code blocks always have a clean data-lang badge
+    // 5. Ensure every code block displays its language label
     section.querySelectorAll('pre').forEach(function (pre) {
       if (!pre.getAttribute('data-lang')) {
         pre.setAttribute('data-lang', 'text');
       }
     });
+
+    // 6. Build right-side sticky TOC & collapsible sidebar
+    buildPageToc(section, isHome);
+    setupCollapsibleSidebar();
   }
 
-  // Register Docsify plugin
   window.$docsify = window.$docsify || {};
   window.$docsify.plugins = (window.$docsify.plugins || []).concat(function (hook, vm) {
     hook.beforeEach(function (markdown) {
@@ -261,7 +454,7 @@
         '<a class="ucs-edit-link" href="' +
         editUrl +
         '" target="_blank" rel="noopener">' +
-        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>' +
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>' +
         'Chỉnh sửa trang này trên GitHub</a>' +
         '</div>\n';
       return markdown + footer;
