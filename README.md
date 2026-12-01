@@ -20,9 +20,11 @@
   - [Xoay đối tượng](#xoay-đối-tượng)
 - [Vật lý (Physics)](#vật-lý-physics)
   - [Rigidbody (Unity 6)](#rigidbody-unity-6)
+  - [CharacterController (FPS/TPS)](#charactercontroller-fpstps)
   - [Raycast](#raycast)
   - [Va chạm & Kích hoạt (Collisions & Triggers)](#va-chạm--kích-hoạt-collisions--triggers)
   - [Bỏ qua va chạm (Ignore Collision)](#bỏ-qua-va-chạm-ignore-collision)
+- [AI & Điều hướng (NavMesh)](#ai--điều-hướng-navmesh)
 - [Đầu vào (Input)](#đầu-vào-input)
   - [Hệ thống Input mới (Unity 6)](#hệ-thống-input-mới-unity-6)
   - [Legacy Input (Bàn phím, Chuột, Cảm ứng)](#legacy-input-bàn-phím-chuột-cảm-ứng)
@@ -228,6 +230,15 @@ private void FixedUpdate()
 }
 ```
 
+### CharacterController (FPS/TPS)
+> Hướng dẫn đầy đủ kèm **Coyote Time**, **Jump Buffer** và so sánh với `Rigidbody`: [docs/physics/character-controller.md](docs/physics/character-controller.md)
+
+```csharp
+// Luôn gộp di chuyển ngang + trọng lực vào 1 lần gọi Move() duy nhất mỗi frame
+Vector3 motion = (horizontalMove + Vector3.up * verticalVelocity) * Time.deltaTime;
+controller.Move(motion);
+```
+
 ### Raycast
 > Chi tiết LayerMask, `RaycastNonAlloc`, SphereCast & Physics2D: [docs/physics/raycast.md](docs/physics/raycast.md)
 
@@ -270,6 +281,22 @@ private void OnTriggerEnter(Collider other)
 
 ```csharp
 Physics.IgnoreCollision(bulletCollider, ownerCollider, ignore: true);
+```
+
+---
+
+## AI & Điều hướng (NavMesh)
+> Hướng dẫn đầy đủ Unity 6 `NavMeshSurface`, `NavMeshAgent`, `NavMesh.SamplePosition` & `NavMeshLink`: [docs/ai-navigation/navmesh.md](docs/ai-navigation/navmesh.md)
+
+```csharp
+using Unity.AI.Navigation;
+using UnityEngine.AI;
+
+// Rebuild NavMesh lúc runtime (Unity 6 AI Navigation 2.0+)
+navMeshSurface.BuildNavMesh();
+
+// Đặt mục tiêu định kỳ (không gọi SetDestination mỗi frame cho hàng chục AI!)
+agent.SetDestination(target.position);
 ```
 
 ---

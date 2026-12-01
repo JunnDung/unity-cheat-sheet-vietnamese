@@ -1,148 +1,68 @@
-﻿<section class="ucs-hero" aria-label="Giới thiệu Unity Cheat Sheet">
-  <div class="ucs-hero-eyebrow">
-    <span class="ucs-hero-dot" aria-hidden="true"></span>
-    Unity 6 (6.0–6.4 / 6.3 LTS) · C#
-  </div>
-  <h1 class="ucs-hero-title">
-    Tra cứu nhanh <span class="ucs-gradient-text">Unity 6 &amp; C#</span><br>chuẩn thực tế cho Game Dev
-  </h1>
-  <p class="ucs-hero-desc">
-    Cẩm nang mã nguồn mở bằng tiếng Việt tổng hợp API chuẩn Unity 6, <code>Awaitable</code>, <code>UI Toolkit</code>, tối ưu hiệu năng Zero-GC, kiến trúc dự án sạch và các Design Patterns thực chiến.
+﻿<header class="ucs-lead">
+  <p class="ucs-kicker">Sổ tay kỹ thuật · Unity 6 (6.0–6.4 / 6.3 LTS) · Tiếng Việt</p>
+  <h1 class="ucs-lead-title">Unity Cheat Sheet</h1>
+  <p class="ucs-lead-desc">
+    Tài liệu tra cứu nhanh cú pháp C#, API chuẩn Unity 6, tối ưu hiệu năng Zero-GC và các mẫu kiến trúc thực chiến cho lập trình viên làm game. Nhấn <code>Ctrl + K</code> bất cứ lúc nào để tìm nhanh.
   </p>
-  <div class="ucs-hero-actions">
-    <a class="ucs-btn ucs-btn-primary" href="#/unity-6/whats-new-and-migration">
-      Bắt đầu với Unity 6
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+  <div class="ucs-lead-actions">
+    <a class="ucs-btn ucs-btn-ink" href="#/unity-6/whats-new-and-migration">
+      Bắt đầu: Bảng chuyển đổi Unity 6 →
     </a>
-    <a class="ucs-btn ucs-btn-secondary" href="#/design-patterns/object-pooling-pattern">
-      Khám phá Design Patterns
+    <a class="ucs-btn ucs-btn-outline" href="#/basics/monobehaviour">
+      Đọc từ cơ bản
     </a>
-    <a class="ucs-btn ucs-btn-secondary" href="https://github.com/JunnDung/unity-cheat-sheet-vietnamese" target="_blank" rel="noopener">
-      Mã nguồn GitHub
+    <a class="ucs-btn ucs-btn-outline" href="https://github.com/JunnDung/unity-cheat-sheet-vietnamese" target="_blank" rel="noopener">
+      GitHub
     </a>
   </div>
-  <div class="ucs-stats-row">
-    <div class="ucs-stat">
-      <span class="ucs-stat-value">55+</span>
-      <span class="ucs-stat-label">Bài hướng dẫn tiếng Việt</span>
-    </div>
-    <div class="ucs-stat">
-      <span class="ucs-stat-value">29</span>
-      <span class="ucs-stat-label">Script C# mẫu hoàn chỉnh</span>
-    </div>
-    <div class="ucs-stat">
-      <span class="ucs-stat-value">Unity 6.3</span>
-      <span class="ucs-stat-label">Cập nhật đến 6.4 / LTS</span>
-    </div>
-    <div class="ucs-stat">
-      <span class="ucs-stat-value">Ctrl + K</span>
-      <span class="ucs-stat-label">Tìm nhanh toàn bộ tài liệu</span>
-    </div>
-  </div>
-</section>
+</header>
 
-## Chuyên đề nổi bật (Unity 6 &amp; Thực hành hiện đại)
+## Chọn lộ trình đọc nhanh
 
-<div class="ucs-bento">
-  <a class="ucs-card" href="#/unity-6/whats-new-and-migration">
-    <div class="ucs-card-head">
-      <span class="ucs-card-icon" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
-      </span>
-      <span class="ucs-card-tag">Unity 6.0 – 6.4</span>
-    </div>
-    <h3 class="ucs-card-title">Bảng chuyển đổi API Unity 6</h3>
-    <p class="ucs-card-desc">Tra cứu nhanh <code>linearVelocity</code>, <code>linearDamping</code>, <code>PhysicsMaterial</code>, <code>FindFirstObjectByType</code>, <code>InstantiateAsync</code> và điểm nhấn 6.3 LTS / 6.4.</p>
+<div class="ucs-paths">
+  <a class="ucs-path-row" href="#/unity-6/whats-new-and-migration">
+    <span class="ucs-path-main">
+      <span class="ucs-path-title">Nâng cấp từ Unity 2022/2023 lên Unity 6?</span>
+      <span class="ucs-path-desc">Tra nhanh bảng thay thế <code>linearVelocity</code>, <code>linearDamping</code>, <code>PhysicsMaterial</code>, <code>FindAnyObjectByType</code> và <code>Awaitable</code>.</span>
+    </span>
+    <span class="ucs-path-meta">Unity 6.0–6.4 →</span>
   </a>
 
-  <a class="ucs-card" href="#/scripting/asyncawait">
-    <div class="ucs-card-head">
-      <span class="ucs-card-icon" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-      </span>
-      <span class="ucs-card-tag">Async &amp; Threading</span>
-    </div>
-    <h3 class="ucs-card-title">Unity 6 Awaitable &amp; Async/Await</h3>
-    <p class="ucs-card-desc">Lập trình bất đồng bộ chính chủ Unity 6 với <code>destroyCancellationToken</code>, chuyển Background/Main Thread và bảng so sánh với Coroutine/UniTask.</p>
+  <a class="ucs-path-row" href="#/scripting/asyncawait">
+    <span class="ucs-path-main">
+      <span class="ucs-path-title">Làm chủ Async/Await &amp; Awaitable</span>
+      <span class="ucs-path-desc">Viết code bất đồng bộ sạch, dùng <code>destroyCancellationToken</code>, chuyển luồng và tránh rò rỉ bộ nhớ.</span>
+    </span>
+    <span class="ucs-path-meta">Scripting →</span>
   </a>
 
-  <a class="ucs-card" href="#/ui/ui-toolkit">
-    <div class="ucs-card-head">
-      <span class="ucs-card-icon" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
-      </span>
-      <span class="ucs-card-tag">UI Toolkit</span>
-    </div>
-    <h3 class="ucs-card-title">UI Toolkit &amp; Runtime Data Binding</h3>
-    <p class="ucs-card-desc">Dựng giao diện hiện đại bằng UXML/USS và đồng bộ dữ liệu hai chiều trực tiếp với <code>[CreateProperty]</code> và <code>root.dataSource</code>.</p>
+  <a class="ucs-path-row" href="#/performance/optimization-and-gc">
+    <span class="ucs-path-main">
+      <span class="ucs-path-title">Giảm giật khung hình &amp; tối ưu GC</span>
+      <span class="ucs-path-desc">Áp dụng <code>TryGetComponent</code>, <code>StringToHash</code>, <code>Physics.*NonAlloc</code>, cache <code>WaitForSeconds</code> và <code>ObjectPool&lt;T&gt;</code>.</span>
+    </span>
+    <span class="ucs-path-meta">Zero-GC →</span>
   </a>
 
-  <a class="ucs-card" href="#/performance/optimization-and-gc">
-    <div class="ucs-card-head">
-      <span class="ucs-card-icon" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
-      </span>
-      <span class="ucs-card-tag">Zero-GC</span>
-    </div>
-    <h3 class="ucs-card-title">Tối ưu Hiệu năng &amp; Giảm GC</h3>
-    <p class="ucs-card-desc">Bộ quy tắc thực chiến: <code>TryGetComponent</code>, <code>StringToHash</code>, <code>Physics.*NonAlloc</code>, cache <code>WaitForSeconds</code>, Profiler &amp; Project Auditor.</p>
-  </a>
-
-  <a class="ucs-card" href="#/architecture/project-organization">
-    <div class="ucs-card-head">
-      <span class="ucs-card-icon" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 4.9v9.8L12 22l-9-5.3V6.9Z"/><path d="M12 22V12"/><path d="m21 6.9-9 5.1-9-5.1"/></svg>
-      </span>
-      <span class="ucs-card-tag">Clean Architecture</span>
-    </div>
-    <h3 class="ucs-card-title">Tổ chức Dự án, SOLID &amp; .asmdef</h3>
-    <p class="ucs-card-desc">Cấu trúc thư mục <code>_Project/</code>, quy ước đặt tên C#, tăng tốc compile bằng Assembly Definitions và an toàn khi tắt Domain Reload.</p>
-  </a>
-
-  <a class="ucs-card" href="#/design-patterns/object-pooling-pattern">
-    <div class="ucs-card-head">
-      <span class="ucs-card-icon" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
-      </span>
-      <span class="ucs-card-tag">Design Patterns</span>
-    </div>
-    <h3 class="ucs-card-title">Mẫu thiết kế &amp; Mã nguồn C# mẫu</h3>
-    <p class="ucs-card-desc"><code>UnityEngine.Pool.ObjectPool&lt;T&gt;</code>, ScriptableObject Event Channels, MVP/MVVM, Service Locator/DI (VContainer), Command Undo/Redo, State &amp; Strategy.</p>
+  <a class="ucs-path-row" href="#/architecture/project-organization">
+    <span class="ucs-path-main">
+      <span class="ucs-path-title">Tổ chức dự án &amp; kiến trúc dễ mở rộng</span>
+      <span class="ucs-path-desc">Cấu trúc thư mục <code>_Project/</code>, Assembly Definitions (<code>.asmdef</code>), ScriptableObject Events, MVP/MVVM và DI.</span>
+    </span>
+    <span class="ucs-path-meta">Architecture →</span>
   </a>
 </div>
 
-## Xem nhanh cú pháp Unity 6 hiện đại
+## Mục lục đầy đủ
 
-```csharp
-using UnityEngine;
-
-public class Unity6QuickLook : MonoBehaviour
-{
-    private Rigidbody rb;
-
-    private void Awake()
-    {
-        TryGetComponent(out rb);
-    }
-
-    private async void Start()
-    {
-        // Chờ an toàn theo vòng đời GameObject với Unity 6 Awaitable
-        await Awaitable.WaitForSecondsAsync(1f, destroyCancellationToken);
-        rb.linearVelocity = transform.forward * 8f; // Thay cho rb.velocity (Unity < 6)
-    }
-}
-```
-
-## Khám phá theo danh mục
-
-<div class="ucs-dir-grid">
-  <div class="ucs-dir-box">
-    <h3 class="ucs-dir-title">Cơ bản &amp; Di chuyển</h3>
-    <ul class="ucs-dir-list">
-      <li><a href="#/basics/monobehaviour">MonoBehaviour &amp; Vòng đời</a></li>
-      <li><a href="#/basics/transform">Transform</a></li>
-      <li><a href="#/basics/vector3">Vector3 &amp; Toán học 3D</a></li>
+<div class="ucs-index-grid">
+  <div class="ucs-index-group">
+    <h3 class="ucs-index-heading">1. Cơ bản &amp; Di chuyển</h3>
+    <ul class="ucs-index-list">
+      <li><a href="#/unity-6/whats-new-and-migration">Unity 6 &amp; Bảng chuyển đổi API</a></li>
+      <li><a href="#/basics/monobehaviour">MonoBehaviour <span class="ucs-index-sub">— vòng đời &amp; thứ tự chạy</span></a></li>
+      <li><a href="#/basics/transform">Transform <span class="ucs-index-sub">— vị trí, xoay, tỉ lệ</span></a></li>
+      <li><a href="#/basics/vector3">Vector3 <span class="ucs-index-sub">— Dot, Cross, chiếu mặt phẳng</span></a></li>
       <li><a href="#/basics/quaternion">Quaternion</a></li>
       <li><a href="#/basics/euler-angles">Góc Euler</a></li>
       <li><a href="#/movement-rotation/move-object">Di chuyển đối tượng</a></li>
@@ -150,21 +70,36 @@ public class Unity6QuickLook : MonoBehaviour
     </ul>
   </div>
 
-  <div class="ucs-dir-box">
-    <h3 class="ucs-dir-title">Vật lý &amp; Đầu vào (Input)</h3>
-    <ul class="ucs-dir-list">
-      <li><a href="#/physics/rigidbody">Rigidbody (linearVelocity / Damping)</a></li>
+  <div class="ucs-index-group">
+    <h3 class="ucs-index-heading">2. Vật lý, Điều khiển &amp; AI</h3>
+    <ul class="ucs-index-list">
+      <li><a href="#/physics/rigidbody">Rigidbody <span class="ucs-index-sub">— linearVelocity &amp; damping</span></a></li>
+      <li><a href="#/physics/character-controller">CharacterController <span class="ucs-index-sub">— FPS/TPS, Coyote Time</span></a></li>
       <li><a href="#/physics/collisions">Va chạm &amp; Trigger (2D &amp; 3D)</a></li>
       <li><a href="#/physics/raycast">Raycast &amp; RaycastNonAlloc</a></li>
       <li><a href="#/physics/ignore-collision">Bỏ qua va chạm</a></li>
+      <li><a href="#/ai-navigation/navmesh">NavMesh &amp; AI Navigation <span class="ucs-index-sub">— Unity 6 Surface</span></a></li>
       <li><a href="#/input/new-input-system">Hệ thống Input mới (Unity 6)</a></li>
-      <li class="ucs-dir-inline"><a href="#/input/keyboard">Bàn phím (Legacy)</a><a href="#/input/mouse">Chuột</a><a href="#/input/touch">Cảm ứng</a></li>
+      <li><a href="#/input/keyboard">Input Legacy (Bàn phím)</a></li>
     </ul>
   </div>
 
-  <div class="ucs-dir-box">
-    <h3 class="ucs-dir-title">Giao diện, Hoạt ảnh &amp; Âm thanh</h3>
-    <ul class="ucs-dir-list">
+  <div class="ucs-index-group">
+    <h3 class="ucs-index-heading">3. Lập trình (Scripting)</h3>
+    <ul class="ucs-index-list">
+      <li><a href="#/scripting/asyncawait">Async/Await &amp; Unity 6 Awaitable</a></li>
+      <li><a href="#/scripting/coroutines">Coroutine &amp; tối ưu GC</a></li>
+      <li><a href="#/scripting/event-systems">Hệ thống sự kiện (UnityEvent &amp; Action)</a></li>
+      <li><a href="#/scripting/scriptable-objects">ScriptableObjects &amp; Event Channels</a></li>
+      <li><a href="#/scripting/addressables-and-assets">Quản lý Asset &amp; Addressables</a></li>
+      <li><a href="#/scripting/save-and-load">Lưu &amp; Tải dữ liệu (Save/Load)</a></li>
+      <li><a href="#/scripting/custom-editor-scripts">Custom Editor &amp; Inspector Attributes</a></li>
+    </ul>
+  </div>
+
+  <div class="ucs-index-group">
+    <h3 class="ucs-index-heading">4. Giao diện, Hoạt ảnh &amp; Âm thanh</h3>
+    <ul class="ucs-index-list">
       <li><a href="#/ui/ui-toolkit">UI Toolkit &amp; Runtime Data Binding</a></li>
       <li><a href="#/ui/textmeshpro-and-canvas">TextMeshPro &amp; Tối ưu Canvas</a></li>
       <li><a href="#/ui/button">Button (uGUI)</a></li>
@@ -174,51 +109,46 @@ public class Unity6QuickLook : MonoBehaviour
     </ul>
   </div>
 
-  <div class="ucs-dir-box">
-    <h3 class="ucs-dir-title">Lập trình nâng cao (Scripting)</h3>
-    <ul class="ucs-dir-list">
-      <li><a href="#/scripting/asyncawait">Async/Await &amp; Unity 6 Awaitable</a></li>
-      <li><a href="#/scripting/coroutines">Coroutine (Tối ưu GC)</a></li>
-      <li><a href="#/scripting/event-systems">Hệ thống sự kiện (UnityEvent &amp; Action)</a></li>
-      <li><a href="#/scripting/scriptable-objects">ScriptableObjects &amp; Event Channels</a></li>
-      <li><a href="#/scripting/addressables-and-assets">Quản lý Asset &amp; Addressables</a></li>
-      <li><a href="#/scripting/save-and-load">Lưu &amp; Tải dữ liệu (Save/Load)</a></li>
-      <li><a href="#/scripting/custom-editor-scripts">Custom Editor &amp; Inspector Attributes</a></li>
-    </ul>
-  </div>
-
-  <div class="ucs-dir-box">
-    <h3 class="ucs-dir-title">Mẫu thiết kế (Design Patterns)</h3>
-    <ul class="ucs-dir-list">
-      <li><a href="#/design-patterns/singleton">Singleton</a></li>
-      <li><a href="#/design-patterns/service-locator-and-di">Service Locator &amp; Dependency Injection</a></li>
+  <div class="ucs-index-group">
+    <h3 class="ucs-index-heading">5. Hiệu năng, Kiến trúc &amp; Patterns</h3>
+    <ul class="ucs-index-list">
+      <li><a href="#/performance/optimization-and-gc">Tối ưu Hiệu năng &amp; Giảm GC</a></li>
+      <li><a href="#/architecture/project-organization">Tổ chức Dự án, SOLID &amp; .asmdef</a></li>
       <li><a href="#/design-patterns/object-pooling-pattern">Object Pooling (UnityEngine.Pool)</a></li>
       <li><a href="#/design-patterns/observer-pattern">Observer Pattern</a></li>
       <li><a href="#/design-patterns/mvp-mvvm-pattern">MVP / MVVM Pattern</a></li>
+      <li><a href="#/design-patterns/service-locator-and-di">Service Locator &amp; Dependency Injection</a></li>
+      <li><a href="#/design-patterns/singleton">Singleton</a></li>
+      <li><a href="#/design-patterns/command-pattern">Command (Undo/Redo)</a></li>
+      <li><a href="#/design-patterns/state-pattern">State Pattern</a></li>
+      <li><a href="#/design-patterns/strategy-pattern">Strategy Pattern</a></li>
       <li><a href="#/design-patterns/factory-pattern">Factory Pattern</a></li>
-      <li><a href="#/design-patterns/command-pattern">Command Pattern (Undo/Redo)</a></li>
-      <li class="ucs-dir-inline"><a href="#/design-patterns/state-pattern">State</a><a href="#/design-patterns/strategy-pattern">Strategy</a><a href="#/design-patterns/chain-of-responsibility-pattern">Chain of Responsibility</a></li>
+      <li><a href="#/design-patterns/chain-of-responsibility-pattern">Chain of Responsibility</a></li>
     </ul>
   </div>
 
-  <div class="ucs-dir-box">
-    <h3 class="ucs-dir-title">Ứng dụng thực tế &amp; Phím tắt</h3>
-    <ul class="ucs-dir-list">
+  <div class="ucs-index-group">
+    <h3 class="ucs-index-heading">6. Ứng dụng thực tế &amp; Phím tắt</h3>
+    <ul class="ucs-index-list">
       <li><a href="#/practical-use-cases/cinemachine-3-camera">Cinemachine 3 Camera (Unity 6)</a></li>
       <li><a href="#/practical-use-cases/camera-follow-orbit">Camera theo dõi &amp; xoay quanh</a></li>
       <li><a href="#/practical-use-cases/check-if-object-is-on-the-ground">Kiểm tra Ground Check</a></li>
+      <li><a href="#/practical-use-cases/get-the-transform-of-a-body-bone">Lấy Transform xương nhân vật</a></li>
       <li><a href="#/practical-use-cases/make-object-look-at-the-camera">Billboard (nhìn về camera)</a></li>
       <li><a href="#/practical-use-cases/fade-ui-element">Fade phần tử UI</a></li>
-      <li class="ucs-dir-inline"><a href="#/practical-use-cases/load-next-scene">Tải scene tiếp theo</a><a href="#/practical-use-cases/get-the-transform-of-a-body-bone">Lấy xương Body</a></li>
-      <li class="ucs-dir-inline"><a href="#/shortcuts/scene-view-editing">Scene Edit</a><a href="#/shortcuts/scene-view-navigation">Navigation</a><a href="#/shortcuts/hierarchy-management">Hierarchy</a><a href="#/shortcuts/layout">Layout</a></li>
+      <li><a href="#/practical-use-cases/load-next-scene">Tải scene tiếp theo</a></li>
+      <li><a href="#/shortcuts/scene-view-editing">Phím tắt: Chỉnh sửa Scene View</a></li>
+      <li><a href="#/shortcuts/scene-view-navigation">Phím tắt: Điều hướng Scene View</a></li>
+      <li><a href="#/shortcuts/hierarchy-management">Phím tắt: Quản lý Hierarchy</a></li>
+      <li><a href="#/shortcuts/layout">Phím tắt: Bố cục (Layout)</a></li>
     </ul>
   </div>
 </div>
 
-## Nguồn tham khảo &amp; Cộng đồng mã nguồn mở
+## Nguồn tham khảo
 
-- [ozankasikci/unity-cheat-sheet](https://github.com/ozankasikci/unity-cheat-sheet) — Nền tảng gốc ban đầu của bản dịch tiếng Việt này.
+- [ozankasikci/unity-cheat-sheet](https://github.com/ozankasikci/unity-cheat-sheet) — Nền tảng gốc của bản dịch tiếng Việt.
 - [Unity-Technologies/game-programming-patterns-demo](https://github.com/Unity-Technologies/game-programming-patterns-demo) — Mã nguồn mẫu chính thức *Level up your code with game programming patterns*.
 - [Unity-Technologies/open-project-1](https://github.com/Unity-Technologies/open-project-1) — Kiến trúc ScriptableObject Event Channels (*Chop Chop*).
-- [jaayap/Unity_Best_Practices](https://github.com/jaayap/Unity_Best_Practices) — Tổ chức dự án, SOLID và chuẩn kỹ thuật phần mềm cho Unity.
-- [Unity 6 Official Documentation](https://docs.unity3d.com/Manual/index.html) — Tài liệu kỹ thuật chính thức Unity 6.0 – 6.4 / 6.3 LTS.
+- [jaayap/Unity_Best_Practices](https://github.com/jaayap/Unity_Best_Practices) — Tổ chức dự án, SOLID và quy chuẩn kỹ thuật Unity.
+- [Unity 6 Official Documentation](https://docs.unity3d.com/Manual/index.html) — Tài liệu chính thức Unity 6.0 – 6.4 / 6.3 LTS.
