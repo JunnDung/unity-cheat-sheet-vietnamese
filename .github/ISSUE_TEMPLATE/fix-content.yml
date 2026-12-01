@@ -1,0 +1,38 @@
+name: 🐛 Báo lỗi code mẫu, dịch thuật hoặc liên kết hỏng
+description: Báo lỗi API lỗi thời, sai cú pháp C#, lỗi chính tả tiếng Việt hoặc lỗi giao diện GitHub Pages.
+title: "[Sửa lỗi]: "
+labels: ["bug", "documentation"]
+body:
+  - type: dropdown
+    id: type
+    attributes:
+      label: Loại vấn đề
+      options:
+        - Code C# lỗi cú pháp hoặc API cũ (không tương thích Unity 6)
+        - Dịch thuật / thuật ngữ tiếng Việt chưa tự nhiên
+        - Liên kết / anchor bị hỏng
+        - Lỗi hiển thị giao diện GitHub Pages (Desktop / Mobile)
+    validations:
+      required: true
+
+  - type: input
+    id: location
+    attributes:
+      label: Đường dẫn file hoặc URL trang bị lỗi
+      placeholder: "Ví dụ: docs/physics/rigidbody.md hoặc https://junndung.github.io/..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Mô tả chi tiết vấn đề & đề xuất chỉnh sửa
+      placeholder: "Mô tả ngắn gọn nội dung hiện tại bị sai ở đâu và nên sửa lại như thế nào."
+    validations:
+      required: true
+
+  - type: input
+    id: unity_version
+    attributes:
+      label: Phiên bản Unity bạn đang dùng (nếu liên quan đến API)
+      placeholder: "Ví dụ: Unity 6000.3 LTS / Unity 6.0"

@@ -1,0 +1,49 @@
+name: 💡 Đề xuất chủ đề / kiến thức mới
+description: Đề xuất thêm chuyên đề Unity 6, C#, Design Pattern hoặc mã nguồn mẫu mới.
+title: "[Chủ đề mới]: "
+labels: ["enhancement", "new-topic"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Cảm ơn bạn đã đề xuất nội dung mới cho **Unity Cheat Sheet (Tiếng Việt)**!
+
+  - type: input
+    id: topic
+    attributes:
+      label: Tên chủ đề đề xuất
+      placeholder: "Ví dụ: URP Shader Graph cơ bản, Netcode for GameObjects, Unity Test Framework..."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Chuyên mục phù hợp
+      options:
+        - Unity 6 & Di trú API
+        - Cơ bản / Vật lý / Điều khiển
+        - AI & NavMesh
+        - Giao diện (UI Toolkit / uGUI)
+        - Lập trình (Scripting / Async / Addressables)
+        - Hiệu năng & Kiến trúc
+        - Mẫu thiết kế (Design Patterns + Patterns/)
+        - Ứng dụng thực tế
+        - Khác
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Nội dung mong muốn bao gồm
+      description: Liệt kê các API, bài toán thực tế hoặc đoạn code mẫu bạn muốn có trong bài.
+      placeholder: "- Giải thích ngắn gọn khi nào dùng\n- Ví dụ C# chuẩn Unity 6\n- Các lỗi thường gặp / thực hành tốt"
+    validations:
+      required: true
+
+  - type: input
+    id: references
+    attributes:
+      label: Tài liệu chính thức hoặc repo mã nguồn mở tham khảo (nếu có)
+      placeholder: "https://docs.unity3d.com/..."

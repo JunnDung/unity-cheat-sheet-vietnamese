@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 🌐 Đọc tài liệu bản Web (GitHub Pages)
+    url: https://junndung.github.io/unity-cheat-sheet-vietnamese/
+    about: Tra cứu nhanh Unity 6 & C# có tìm kiếm Ctrl+K và mục lục trực quan.
+  - name: 📖 Hướng dẫn đóng góp (CONTRIBUTING)
+    url: https://github.com/JunnDung/unity-cheat-sheet-vietnamese/blob/main/CONTRIBUTING.md
+    about: Xem quy ước viết bài, chuẩn Unity 6 và cách kiểm tra liên kết trước khi gửi PR.
